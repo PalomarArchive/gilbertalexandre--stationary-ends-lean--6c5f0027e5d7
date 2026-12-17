@@ -101,12 +101,13 @@ jobs:
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
           build: false
-      - name: Enable swap for doc-gen4 fork memory
+      - name: Enable swap and memory overcommit for doc-gen4 fork memory
         run: |
           sudo fallocate -l 8G /swapfile_docgen
           sudo chmod 600 /swapfile_docgen
           sudo mkswap /swapfile_docgen
           sudo swapon /swapfile_docgen
+          sudo sysctl -w vm.overcommit_memory=1
       - name: Prebuild coreDocs separately to free Lake RSS
         working-directory: docbuild
         env:
@@ -120,7 +121,7 @@ jobs:
           MATHLIB_NO_CACHE_ON_UPDATE: "1"
           DISABLE_EQUATIONS: "1"
           DOCGEN_SRC: github
-        run: lake build -j2 StationaryEnds:docs
+        run: lake build StationaryEnds:docs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: api-documentation
