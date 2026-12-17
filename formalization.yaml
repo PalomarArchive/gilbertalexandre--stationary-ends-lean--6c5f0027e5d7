@@ -1,0 +1,284 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "StationaryEnds"
+  description: >-
+    StationaryEnds is the Lean 4 (v4.36.0) / Mathlib companion library to the
+    preprint "Stationary vacuum ends and their multipole moments"
+    (https://doi.org/10.5281/zenodo.25266611). The paper proves three results
+    on four-dimensional strictly stationary vacuum ends outside a compact set:
+    prescription and classification of analytic ends by their Geroch-Hansen
+    mass and current multipole moments across positive, negative and zero mass
+    (Theorem 1); real-analytic conformal completion at spatial infinity from an
+    asymptotically flat radial chart without assuming nonzero mass (Theorem 2);
+    and equivalence of rest-space, conformal-orbit, spacetime-geodesic and
+    weighted completeness for the sharp range |p| < 2 (Theorem 3). The library
+    formalizes, unconditionally and from Lean's standard axioms only, the
+    finite-dimensional algebraic and elementary analytic core of those proofs,
+    in 101 theorems across seven modules. STF: the real symmetric trace-free
+    tensor algebra on R^3 with orthogonal STF projection, a contractive
+    (norm <= product of norms), commutative and associative projected product,
+    the l1 graded convolution bound, and an iterated projected Leibniz rule.
+    QuotientBinomial (Lemma 5): Vandermonde submultiplicativity of the weights
+    (n+1)^p / C(n,j) (algebra constant 1), Cartesian derivative and Euler
+    (E-1)^(-1) cost bounds (factor 3), the radial lift identity
+    Delta(s^j P) = 2j(2l+2j+1) s^(j-1) P + s^j Delta P of eq. (3.1) over any
+    commutative R-algebra with three coordinate derivations, the lift ratios
+    3/4, 8/15 and <= 25/48, the defect contraction < 1/4 and the Neumann sum
+    <= 25/36 < 3/4. RadialGauge: the Ernst hyperboloid metric pullback, the
+    factored radial matrix identities of Lemma 10, zero-Ricci collapse of the
+    Hansen recursion (Lemma 9), and existence and uniqueness of the zero-mass
+    origin centering of eq. (1.7). PhysicalCompleteness (Lemma 15): the
+    piecewise ramp test function and its Dirichlet budget log(b/a)/4 + 3, the
+    logarithmic lapse oscillation bound, the finite q-length contradiction and
+    the divergence at |p| = 2. Normalization: linearity and mass-reflection
+    equivariance of the Hansen recursion, closure of the factorial growth class
+    under exponential scalings and O(3), and Hilbert-Schmidt versus max-norm
+    equivalence. Recurrence and Inversion (Appendix B): the (M3) formal-power
+    identity, the (M4) Ricci-data inversion formula over a differential field,
+    and the Kerr ray constant (2F'^2 - F F'')/F^6 = 4a^2. Eighteen flagship
+    statements are exposed in a Mathlib-only Challenge.lean and checked by lake
+    comparator. Not formalized (prose proofs in the paper only): the
+    infinite-dimensional Banach contraction assemblies of Proposition 11 and
+    Section 8, the Killing-field Gronwall estimates (Lemma 13), interior and
+    boundary Schauder/Morrey-Nirenberg regularity (Sections 7-8), the Bochner
+    curvature-decay bootstrap (Section 9.2), the three-dimensional Riemannian
+    volume-growth and rescaled-annulus theorems (Appendix A, Theorem 16 and
+    Proposition 17), and therefore Theorems 1-3 and Corollary 4 themselves.
+  authors:
+    - "Gilbert Alexandre"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Gilbert Alexandre"
+
+classification:
+  arxiv: ["math.DG", "math-ph"]
+  msc2020: ["83C05", "83C20", "53C21", "35J60"]
+
+sources:
+  - title: "Stationary vacuum ends and their multipole moments"
+    authors:
+      - "Gilbert Alexandre"
+    id: "https://doi.org/10.5281/zenodo.25266611"
+    type: "preprint"
+    location: "Sections 2-6, Section 9.1, and Appendix B (Lemmas 5, 9, 10, 15, eq. (1.7), and Proposition 18)"
+    relationship: "formalizes"
+    note: >-
+      The library formalizes the algebraic and elementary analytic lemmas the
+      paper's proofs rest on: the STF tensor algebra, the quotient-binomial
+      norm inequalities and the polynomial Laplacian identity of Lemma 5 and
+      eq. (3.1), the Ernst hyperboloid reduction, the factored radial matrix
+      algebra of Lemma 10, the Hansen recursion facts used in Lemma 9 and the
+      normalization dictionary, the origin centering of eq. (1.7), the
+      one-dimensional estimates of Lemma 15 and Theorem 3(a), and the
+      differential-algebra recurrences and Kerr ray identity of Appendix B
+      (Proposition 18). It does not formalize Theorems 1-3, Corollary 4,
+      Theorem 16 or Propositions 8, 11, 17 and 18 as a whole: their Banach
+      fixed-point, elliptic-regularity, ODE and Riemannian-geometric steps are
+      proved in prose and tested numerically by the paper's Python verifiers.
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Proved in Lean, unconditionally: 101 theorems across seven modules (STF,
+    QuotientBinomial, RadialGauge, PhysicalCompleteness, Normalization,
+    Recurrence, Inversion), covering the 3D symmetric trace-free projection and
+    its contractive commutative associative product, the l1 graded
+    convolution and projected Leibniz rule; the quotient-binomial norm algebra
+    of Lemma 5 (Vandermonde submultiplicativity with constant 1, derivative and
+    (E-1)^(-1) bounds <= 3, the polynomial Laplacian identity eq. (3.1), exact
+    lift ratios 3/4, 8/15, <= 25/48, defect contraction < 1/4 and Neumann sum
+    <= 25/36 < 3/4); the Ernst hyperboloid pullback, factored radial metric
+    algebra of Lemma 10, zero-Ricci Hansen collapse of Lemma 9 and unique
+    origin centering eq. (1.7); the ramp test function and Dirichlet budget
+    (1/4) log(b/a) + 3 of Lemma 15, the logarithmic lapse bound eq. (9.2), the
+    finite q-length contradiction and |p| = 2 divergence; the factorial growth
+    class under scalings and O(3) and norm equivalence; and the
+    differential-algebra (M3)/(M4) recurrences and Kerr ray constant 4a^2 of
+    Appendix B. Eighteen of these results are restated in Challenge.lean over
+    Mathlib-only definitions and checked by lake comparator against
+    Solution.lean. Prose proof only (not formalized): the infinite-dimensional
+    Banach contraction assembly of Proposition 11 and Section 8, the radial
+    Killing-field Gronwall integration of Lemma 13, interior and boundary
+    elliptic regularity in Sections 7-8, the Bochner curvature-decay bootstrap
+    of Section 9.2, and the 3D Riemannian volume-growth and rescaled-annulus
+    theorems of Appendix A (Theorem 16, Proposition 17). The headline
+    Theorems 1-3 and Corollary 4 are therefore not formalized end to end.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6.3 Astra", "Gemini 4 Carbon", "Claude Opus 5.5"]
+      framework: "Claude Code / Codex / Antigravity"
+      tool_setup: "Multi-agent Lean 4 formalization with build-time #guard_msgs in #print axioms and external kernel replay (leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)"
+      cost:
+        wall_time: "2 days"
+        spend_usd: "subscription-based"
+        hardware: "Apple Silicon workstation + cloud API"
+      prompting_notes: "Originated from the author's as-yet unpublished philosophical work in the foundations of physics; models formulated the theorems, proofs, and Lean 4 formalization under adversarial statement-fidelity audits."
+  spend_usd: "subscription-based"
+  notes: >-
+    The paper grew out of the author's unpublished philosophical work on the
+    foundations of physics, which was provided to large language models
+    (GPT-6.3 Astra, Gemini 4 Carbon and Claude Opus 5.5) to explore its
+    consequences in general relativity. The models formulated the theorems on
+    physical completeness and prescribed Geroch-Hansen multipole moments,
+    developed the proofs, and produced the standalone Python verification
+    scripts and this Lean 4 formalization. Every library theorem is pinned to
+    the axioms propext, Classical.choice and Quot.sound by #guard_msgs in
+    #print axioms in StationaryEnds/AxiomAudit.lean, and the Challenge/Solution
+    pair is replayed by lake comparator --paranoid through the Lean kernel and
+    the external checkers bundled with the toolchain.
+
+fidelity:
+  divergences: >-
+    (1) Tensors are real arrays EuclideanSpace R (Fin n -> Fin 3) in an
+    orthonormal frame of flat R^3; the paper's algebra H of Appendix B is the
+    l1 sum of complexified STF spaces with the Hermitian Hilbert-Schmidt norm,
+    and the complex combination M + iJ is not formalized. Commutativity and
+    associativity hold up to the canonical Fin reindexings. (2) The projected
+    Leibniz rule is proved for an abstract additive projection and derivation
+    satisfying stated compatibility hypotheses; that the STF projection and
+    covariant derivative satisfy them is argued in the paper. (3) Lemma 5 is
+    formalized as the scalar weight inequalities, lift and defect ratios and
+    Neumann sum, and as the formal identity eq. (3.1) in an abstract
+    commutative R-algebra with three coordinate derivations; the operator-norm
+    statement on Banach spaces of analytic germs is not. (4) The Ernst
+    reduction and Lemma 10 are pointwise identities of real numbers and 3x3
+    matrices, not the PDE/ODE statements. (5) The Hansen recursion is modelled
+    with abstract Q-linear maps C, D, Rm on one graded space; only linearity,
+    mass-reflection equivariance and zero-Ricci collapse are proved, not the
+    full highest-order analysis of Lemma 9. (6) Origin centering abstracts the
+    Euclidean shift as an injective linear map L from R^3 with a nonzero
+    coefficient; identifying L with the shift action and verifying
+    injectivity is done in the paper. (7) For Lemma 15 and Theorem 3(a) the
+    Lean statements record the ramp values, piece energies (length x slope^2),
+    the antiderivative of the middle density and their sum; the Dirichlet
+    integral, the Cauchy-Schwarz estimate against the lapse equation and the
+    q-length density integral enter as hypotheses, only p >= 0 is treated (the
+    paper uses |p|), and integrability of (b/x)^(p/2) for p < 2 is not
+    formalized. (8) O(3) is encoded as R^T R = 1 acting rank-wise. (9) The
+    (M3) identity uses formal powers E n axiomatized by D (E n) = (2n + 1/2) b
+    E n and A^2 E n = E (n+1) in a commutative Q-algebra; convergence is not
+    addressed. (10) The Kerr identity is the real scalar identity for
+    F(w) = (1 + 4a^2 w^2)^(-1/2) with a standing for a N_z; the complexified
+    null-ray evaluation and the Kerr multipole series of Appendix B are not
+    formalized.
+
+review:
+  status: "agent-reviewed"
+  reviewers: []
+  notes: "Audited across independent multi-model cold reviews against the manuscript equations and replayed through lake comparator --paranoid (Lean kernel, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron); awaiting independent human specialist review."
+
+alignment:
+  namespace: "StationaryEnds"
+  statements:
+    - source: "Appendix B (STF algebra H, proof of Proposition 18): contractivity of the projected product"
+      lean: "StationaryEnds.Challenge.stfMul_norm_le"
+      module: "Challenge"
+      status: "proved"
+      note: "Proved in Solution from StationaryEnds.norm_stfMul_le (StationaryEnds.STF); the Challenge STF subspace is identified with the library one by StationaryEnds.Challenge.stf_eq_lib."
+    - source: "Appendix B (STF algebra H): commutativity and associativity"
+      lean: "StationaryEnds.Challenge.stfMul_comm_assoc"
+      module: "Challenge"
+      status: "proved"
+      note: "From StationaryEnds.stfMul_comm and StationaryEnds.stfMul_assoc, up to canonical Fin reindexing of slots."
+    - source: "Appendix B: projected Leibniz rule for STF jets"
+      lean: "StationaryEnds.Challenge.projected_leibniz_iterate"
+      module: "Challenge"
+      status: "proved (abstract form)"
+      note: "From StationaryEnds.projected_leibniz_iterate for an abstract idempotent projection and compatible derivation."
+    - source: "Lemma 5: Vandermonde submultiplicativity, algebra constant 1"
+      lean: "StationaryEnds.Challenge.qWeight_submul"
+      module: "Challenge"
+      status: "proved"
+      note: "From StationaryEnds.qWeight_submul (StationaryEnds.QuotientBinomial); see also choose_mul_le and qWeight_sum_submul."
+    - source: "Eq. (3.1): Laplacian of s^j P for homogeneous P"
+      lean: "StationaryEnds.Challenge.lap_radial_power_mul"
+      module: "Challenge"
+      status: "proved"
+      note: "From StationaryEnds.lap_radial_power_mul over any commutative R-algebra with three coordinate derivations."
+    - source: "Lemma 5: lift ratios 3/4, 8/15, <= 25/48, defect < 1/4, Neumann sum <= 25/36 < 3/4"
+      lean: "StationaryEnds.Challenge.laplace_lift_ratios"
+      module: "Challenge"
+      status: "proved (scalar ingredients)"
+      note: "From liftRatio_n2, liftRatio_n3, liftRatio_ge4, defect_ratio_lt_quarter and neumann_laplace_bound; the Banach-space operator-norm assembly is prose."
+    - source: "Section 2: Ernst hyperboloid reduction"
+      lean: "StationaryEnds.Challenge.ernst_hyperboloid_metric_pullback"
+      module: "Challenge"
+      status: "proved"
+      note: "Identical statement to StationaryEnds.ernst_hyperboloid_metric_pullback (StationaryEnds.RadialGauge); pointwise algebraic identity."
+    - source: "Lemma 10: factored radial metric algebra"
+      lean: "StationaryEnds.Challenge.factored_radial_algebra"
+      module: "Challenge"
+      status: "proved (pointwise matrix identities)"
+      note: "From StationaryEnds.factoredW_mulVec_self and StationaryEnds.factoredW_quad_eq; preservation of the radial constraint is StationaryEnds.factored_constraint_preserved."
+    - source: "Eq. (1.5) and Lemma 9: Hansen recursion, mass reflection and zero-Ricci collapse"
+      lean: "StationaryEnds.Challenge.hansen_recursion"
+      module: "Challenge"
+      status: "partial"
+      note: "From StationaryEnds.hansenSeq_neg (StationaryEnds.Normalization) and StationaryEnds.hansenSeq_zero_ricci (StationaryEnds.RadialGauge) for abstract Q-linear C, D, Rm."
+    - source: "Eq. (1.7): unique zero-mass origin centering"
+      lean: "StationaryEnds.Challenge.unique_origin_centering"
+      module: "Challenge"
+      status: "proved (abstract linear form)"
+      note: "Identical statement to StationaryEnds.unique_origin_centering; the shift action is abstracted as an injective linear map."
+    - source: "Lemma 15: ramp test function and Dirichlet budget log(b/a)/4 + 3"
+      lean: "StationaryEnds.Challenge.ramp_dirichlet_budget"
+      module: "Challenge"
+      status: "proved (ingredients)"
+      note: "From rampF_nonneg, rampF_half_left, rampF_eq_sqrt, rampF_two_mul_right, left_ramp_energy, middle_energy_antideriv, right_ramp_energy and total_ramp_dirichlet_budget (StationaryEnds.PhysicalCompleteness)."
+    - source: "Lemma 15, eq. (9.2): logarithmic lapse oscillation bound"
+      lean: "StationaryEnds.Challenge.lapse_log_oscillation_bound"
+      module: "Challenge"
+      status: "proved (conditional on the Cauchy-Schwarz hypothesis)"
+      note: "Identical statement to StationaryEnds.lapse_log_oscillation_bound."
+    - source: "Theorem 3(a): q-completeness implies gamma-completeness"
+      lean: "StationaryEnds.Challenge.gamma_completeness_of_q_completeness"
+      module: "Challenge"
+      status: "proved (one-dimensional core)"
+      note: "Identical statement to StationaryEnds.gamma_completeness_of_q_completeness; the density integral bound is a hypothesis, discharged via q_density_upper_bound and q_length_uniform_bound in the library."
+    - source: "Theorem 3(a): sharpness of |p| < 2"
+      lean: "StationaryEnds.Challenge.completeness_exponent_sharpness"
+      module: "Challenge"
+      status: "proved (p >= 0 density bound and p = 2 divergence)"
+      note: "From StationaryEnds.general_p_density_bound and StationaryEnds.exponent_two_unbounded."
+    - source: "Eq. (1.6): O(3) invariance of the factorial growth class"
+      lean: "StationaryEnds.Challenge.factorialClass_rot"
+      module: "Challenge"
+      status: "proved"
+      note: "From StationaryEnds.factorialClass_rot (StationaryEnds.Normalization); scaling closure is factorialBound_scale and factorialBound_scale_iff, norm equivalence is hs_max_equiv."
+    - source: "Proposition 18 / Appendix B: (M3) formal-power recurrence"
+      lean: "StationaryEnds.Challenge.m3_formal_powers"
+      module: "Challenge"
+      status: "proved (formal algebraic identity)"
+      note: "From StationaryEnds.m3_formal_powers (StationaryEnds.Recurrence), built on m3_identity and the coefficient recurrences c_curvature and c_diag."
+    - source: "Proposition 18 / Appendix B, eqs. (B.4)-(B.7): (M4) Ricci-data inversion"
+      lean: "StationaryEnds.Challenge.m4_inversion"
+      module: "Challenge"
+      status: "proved (differential-field identity)"
+      note: "Identical statement to StationaryEnds.m4_inversion (StationaryEnds.Inversion)."
+    - source: "Appendix B: Kerr ray constant R = 4a^2"
+      lean: "StationaryEnds.Challenge.kerr_ray_ricci"
+      module: "Challenge"
+      status: "proved (real scalar identity)"
+      note: "Stated with Mathlib's deriv of F(w) = (1 + 4a^2 w^2)^(-1/2); proved from kerrF_hasDerivAt, kerrFw_hasDerivAt and kerr_ray_ricci. The complexified null-ray evaluation is not formalized."
+    - source: "Appendix B (STF algebra H): l1 graded Banach-algebra bound"
+      lean: "StationaryEnds.l1_norm_gmul_le"
+      module: "StationaryEnds.STF"
+      status: "proved"
+      note: "Library theorem, not part of the Challenge surface."
+    - source: "Eq. (1.6): normalization by n! leaves the factorial class"
+      lean: "StationaryEnds.factorial_rescale_leaves_class"
+      module: "StationaryEnds.Normalization"
+      status: "proved"
+      note: "Library theorem, not part of the Challenge surface."
+
+acknowledgements: "Mathlib community, Lean FRO, and Palomar / Comparator tooling."

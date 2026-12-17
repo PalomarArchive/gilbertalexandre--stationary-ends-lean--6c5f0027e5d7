@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "StationaryEnds.Challenge.stfMul_norm_le",
+    "StationaryEnds.Challenge.stfMul_comm_assoc",
+    "StationaryEnds.Challenge.projected_leibniz_iterate",
+    "StationaryEnds.Challenge.qWeight_submul",
+    "StationaryEnds.Challenge.lap_radial_power_mul",
+    "StationaryEnds.Challenge.laplace_lift_ratios",
+    "StationaryEnds.Challenge.ernst_hyperboloid_metric_pullback",
+    "StationaryEnds.Challenge.factored_radial_algebra",
+    "StationaryEnds.Challenge.hansen_recursion",
+    "StationaryEnds.Challenge.unique_origin_centering",
+    "StationaryEnds.Challenge.ramp_dirichlet_budget",
+    "StationaryEnds.Challenge.lapse_log_oscillation_bound",
+    "StationaryEnds.Challenge.gamma_completeness_of_q_completeness",
+    "StationaryEnds.Challenge.completeness_exponent_sharpness",
+    "StationaryEnds.Challenge.factorialClass_rot",
+    "StationaryEnds.Challenge.m3_formal_powers",
+    "StationaryEnds.Challenge.m4_inversion",
+    "StationaryEnds.Challenge.kerr_ray_ricci"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
