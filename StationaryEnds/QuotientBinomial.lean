@@ -3,7 +3,7 @@ module
 public import Mathlib
 
 /-!
-# Quotient binomial weights (Lemma 2)
+# Quotient binomial weights (Lemma 5)
 
 The weight `qWeight p n j = (n + 1)^p / C(n, j)` controls the coefficients of a degree-`n`
 harmonic polynomial expansion in powers `s^j` of `s = |x|²`.
@@ -18,9 +18,9 @@ harmonic polynomial expansion in powers `s^j` of `s = |x|²`.
   `ℝ`-algebra with three coordinate derivations,
   `Δ (s^j P) = 2j(2ℓ + 2j + 1) s^(j-1) P + s^j Δ P`.
 * `liftRatio_n2`, `liftRatio_n3`, `liftRatio_ge4`, `lap_monomial_coeff_le`,
-  `defect_ratio_lt_quarter`, `neumann_laplace_bound`: the first lift costs at most `3/4`, later
-  lifts at most `25/48`, each defect step contracts by less than `1/4`, and the Neumann series
-  sums to at most `25/36 < 3/4`.
+  `defect_ratio_lt_quarter`, `neumann_laplace_bound`: the degree-`2` lift costs `3/4`, the
+  degree-`3` lift costs `8/15`, lifts in degree `≥ 4` cost at most `25/48`, each defect step
+  contracts by less than `1/4`, and the Neumann series sums to at most `25/36 < 3/4`.
 -/
 
 @[expose] public section

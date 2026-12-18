@@ -5,7 +5,9 @@ public import StationaryEnds
 /-!
 # Axiom audit for `StationaryEnds`
 
-Every exported theorem in the seven modules is checked at build time with `#guard_msgs in #print axioms` to depend only on Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound` (or a subset).
+Every named `theorem` declaration (114 in total) across the seven library modules is checked at
+build time with `#guard_msgs in #print axioms` to depend only on Lean's standard axioms `propext`,
+`Classical.choice` and `Quot.sound` (or a subset).
 -/
 
 /-- info: 'StationaryEnds.norm_tprod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -200,6 +202,22 @@ Every exported theorem in the seven modules is checked at build time with `#guar
 #guard_msgs in
 #print axioms StationaryEnds.factorialClass_rot
 
+/-- info: 'StationaryEnds.rot_tprod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.rot_tprod
+
+/-- info: 'StationaryEnds.rot_mem_stf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.rot_mem_stf
+
+/-- info: 'StationaryEnds.rot_stfProj' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.rot_stfProj
+
+/-- info: 'StationaryEnds.rot_stfMul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.rot_stfMul
+
 /-- info: 'StationaryEnds.abs_le_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms StationaryEnds.abs_le_norm
@@ -383,6 +401,42 @@ Every exported theorem in the seven modules is checked at build time with `#guar
 /-- info: 'StationaryEnds.exponent_two_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms StationaryEnds.exponent_two_unbounded
+
+/-- info: 'StationaryEnds.rampF_eq_zero_of_le_half' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.rampF_eq_zero_of_le_half
+
+/-- info: 'StationaryEnds.rampF_eq_zero_of_two_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.rampF_eq_zero_of_two_mul_le
+
+/-- info: 'StationaryEnds.rampF_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.rampF_continuous
+
+/-- info: 'StationaryEnds.rampF_dirichlet_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.rampF_dirichlet_integral
+
+/-- info: 'StationaryEnds.q_length_integral_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.q_length_integral_le
+
+/-- info: 'StationaryEnds.q_length_integral_uniform_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.q_length_integral_uniform_le
+
+/-- info: 'StationaryEnds.subcritical_weight_integral_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.subcritical_weight_integral_le
+
+/-- info: 'StationaryEnds.borderline_majorant_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.borderline_majorant_integral
+
+/-- info: 'StationaryEnds.borderline_majorant_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms StationaryEnds.borderline_majorant_unbounded
 
 /-- info: 'StationaryEnds.ernst_hyperboloid_metric_pullback' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

@@ -5,19 +5,26 @@ public import Mathlib
 /-!
 # Physical-to-conformal completeness index
 
-We formalize the elementary analytic steps of the argument that `q`-completeness forces
-`γ`-completeness, together with the sharpness of the exponent bound `|p| < 2`.
+We formalize the one-dimensional logarithmic-capacity and weighted-integral estimates behind the
+argument that `q`-completeness forces `γ`-completeness, together with the subcritical weighted
+integrability for `0 ≤ p < 2` and the logarithmic divergence of the borderline `p = 2` majorant.
 
-* `rampF a b` is the piecewise test function vanishing outside `(a / 2, 2 b)`, equal to `√x` on
-  `[a, b]`, and linear on the two ramps. Its Dirichlet energy splits as `2` (left ramp),
-  `(log b - log a) / 4` (middle) and `1` (right ramp), giving the budget `log (b / a) / 4 + 3`.
+* `rampF a b` is the continuous piecewise test function vanishing outside `(a / 2, 2 b)`, equal to
+  `√x` on `[a, b]`, and linear on the two ramps. Its Dirichlet energy splits as `2` (left ramp),
+  `(log b - log a) / 4` (middle) and `1` (right ramp), giving the integrated Dirichlet energy
+  `∫ x in (a / 2)..(2 * b), deriv (rampF a b) x ^ 2 = log (b / a) / 4 + 3`
+  (`rampF_dirichlet_integral`).
 * A Cauchy–Schwarz estimate against this budget bounds the lapse oscillation by
   `log (b / a) / 2 + 3` (`lapse_log_oscillation_bound`).
-* This gives the density bound `e^{-λ(x)} ≤ C √b / √x`. The `q`-length is then uniformly
-  bounded by `2 b e^{3 - λ(b)}`, which contradicts `q`-completeness
+* This gives the density bound `e^{-λ(x)} ≤ C √b / √x` (`C = e^{3 - λ(b)}`), whose interval
+  integral over `[a, b]` is bounded by `C √b (2√b - 2√a) ≤ 2 b C` (`q_length_integral_le`,
+  `q_length_integral_uniform_le`), ruling out an unbounded `q`-length
   (`gamma_completeness_of_q_completeness`).
-* For general `p ≥ 0` the density is `(b / x)^{p / 2}`. Since `log (b / a)` is unbounded as
-  `a → 0`, the exponent `p = 2` (logarithmic divergence) is sharp (`exponent_two_unbounded`).
+* For general `0 ≤ p < 2` the weighted density `e^{-p λ(x)} ≤ e^{p(3 - λ(b))} (b / x)^{p / 2}`
+  integrates uniformly to at most `2 b e^{p(3 - λ(b))} / (2 - p)`
+  (`subcritical_weight_integral_le`), whereas at the critical exponent `p = 2` the majorant `b / x`
+  integrates to `b log (b / a)` (`borderline_majorant_integral`), which is unbounded as `a → 0⁺`
+  (`borderline_majorant_unbounded`, `exponent_two_unbounded`).
 -/
 
 @[expose] public section
@@ -182,8 +189,8 @@ theorem gamma_completeness_of_q_completeness {b lb : ℝ} (_hb : 0 < b) (qLen : 
   have h2 := q_length_uniform_bound (lb := lb) ha hab
   linarith
 
-/-- **Sharpness at `|p| = 2`**: the borderline weight `b / x` integrates to `log (b / a)`, which
-is unbounded as `a → 0`. -/
+/-- **Borderline logarithmic divergence**: `log (b / a)` (the integral of `1 / x` from `a` to `b`)
+is unbounded as `a → 0⁺`. -/
 theorem exponent_two_unbounded {b : ℝ} (hb : 0 < b) (M : ℝ) :
     ∃ a, 0 < a ∧ a ≤ b ∧ M < Real.log (b / a) := by
   have hpos : 0 < b * Real.exp (-(|M| + 1)) := mul_pos hb (Real.exp_pos _)
@@ -194,5 +201,286 @@ theorem exponent_two_unbounded {b : ℝ} (hb : 0 < b) (M : ℝ) :
     exact mul_le_of_le_one_right hb.le hle
   · rw [Real.log_div hb.ne' hpos.ne', Real.log_mul hb.ne' (Real.exp_pos _).ne', Real.log_exp]
     linarith [le_abs_self M]
+
+/-! ### Integrated capacity and weighted-length estimates -/
+
+theorem rampF_eq_zero_of_le_half {a b x : ℝ} (hx : x ≤ a / 2) : rampF a b x = 0 := by
+  unfold rampF
+  simp [hx]
+
+theorem rampF_eq_zero_of_two_mul_le {a b x : ℝ} (ha : 0 < a) (hab : a ≤ b) (hx : 2 * b ≤ x) :
+    rampF a b x = 0 := by
+  unfold rampF
+  have h1 : ¬ x ≤ a / 2 := not_le.mpr (by linarith)
+  have h2 : ¬ x < a := not_lt.mpr (by linarith)
+  have h3 : ¬ x ≤ b := not_le.mpr (by linarith)
+  have h4 : ¬ x < 2 * b := not_lt.mpr hx
+  simp [h1, h2, h3, h4]
+
+private lemma rampF_eq_if_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    rampF a b = fun x =>
+      if x ≤ a / 2 then 0
+      else if x ≤ a then (2 / Real.sqrt a) * (x - a / 2)
+      else if x ≤ b then Real.sqrt x
+      else if x ≤ 2 * b then (1 / Real.sqrt b) * (2 * b - x)
+      else 0 := by
+  ext x
+  unfold rampF
+  by_cases h1 : x ≤ a / 2
+  · simp [h1]
+  · simp only [h1, ↓reduceIte]
+    rcases lt_trichotomy x a with h2 | hxa | h2
+    · simp [h2, h2.le]
+    · rw [hxa]
+      simp only [lt_irrefl, ↓reduceIte, le_refl, hab]
+      have hsq : Real.sqrt a ≠ 0 := (Real.sqrt_pos.mpr ha).ne'
+      have ha2 : a - a / 2 = a / 2 := by ring
+      rw [ha2]
+      calc Real.sqrt a = (Real.sqrt a ^ 2) / Real.sqrt a := by
+            rw [sq, mul_div_cancel_right₀ _ hsq]
+        _ = a / Real.sqrt a := by rw [Real.sq_sqrt ha.le]
+        _ = (2 / Real.sqrt a) * (a / 2) := by ring
+    · have h2' : ¬ x ≤ a := not_le.mpr h2
+      have h2'' : ¬ x < a := not_lt.mpr h2.le
+      simp only [h2'', h2', ↓reduceIte]
+      by_cases h3 : x ≤ b
+      · simp [h3]
+      · simp only [h3, ↓reduceIte]
+        rcases lt_trichotomy x (2 * b) with h4 | rfl | h4
+        · simp [h4, h4.le]
+        · simp
+        · simp [not_lt.mpr h4.le, not_le.mpr h4]
+
+/-- The piecewise ramp test function `rampF a b` is continuous on all of `ℝ`. -/
+theorem rampF_continuous {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) : Continuous (rampF a b) := by
+  have hb : 0 < b := lt_of_lt_of_le ha hab
+  rw [rampF_eq_if_le ha hab]
+  have hc4 : Continuous (fun x : ℝ =>
+      if x ≤ 2 * b then (1 / Real.sqrt b) * (2 * b - x) else 0) := by
+    refine continuous_if_le continuous_id continuous_const
+      (continuous_const.mul (continuous_const.sub continuous_id)).continuousOn
+      continuous_const.continuousOn ?_
+    intro x hx
+    simp [hx]
+  have hc3 : Continuous (fun x : ℝ =>
+      if x ≤ b then Real.sqrt x
+      else if x ≤ 2 * b then (1 / Real.sqrt b) * (2 * b - x) else 0) := by
+    refine continuous_if_le continuous_id continuous_const
+      Real.continuous_sqrt.continuousOn hc4.continuousOn ?_
+    intro x hx
+    rw [hx]
+    have hb2 : b ≤ 2 * b := by linarith
+    simp only [hb2, ↓reduceIte]
+    have hsq : Real.sqrt b ≠ 0 := (Real.sqrt_pos.mpr hb).ne'
+    calc Real.sqrt b = (Real.sqrt b ^ 2) / Real.sqrt b := by
+          rw [sq, mul_div_cancel_right₀ _ hsq]
+      _ = b / Real.sqrt b := by rw [Real.sq_sqrt hb.le]
+      _ = (1 / Real.sqrt b) * (2 * b - b) := by ring
+  have hc2 : Continuous (fun x : ℝ =>
+      if x ≤ a then (2 / Real.sqrt a) * (x - a / 2)
+      else if x ≤ b then Real.sqrt x
+      else if x ≤ 2 * b then (1 / Real.sqrt b) * (2 * b - x) else 0) := by
+    refine continuous_if_le continuous_id continuous_const
+      (continuous_const.mul (continuous_id.sub continuous_const)).continuousOn
+      hc3.continuousOn ?_
+    intro x hx
+    rw [hx]
+    simp only [hab, ↓reduceIte]
+    have hsq : Real.sqrt a ≠ 0 := (Real.sqrt_pos.mpr ha).ne'
+    calc (2 / Real.sqrt a) * (a - a / 2) = a / Real.sqrt a := by ring
+      _ = (Real.sqrt a ^ 2) / Real.sqrt a := by rw [Real.sq_sqrt ha.le]
+      _ = Real.sqrt a := by rw [sq, mul_div_cancel_right₀ _ hsq]
+  refine continuous_if_le continuous_id continuous_const
+    continuous_const.continuousOn hc2.continuousOn ?_
+  intro x hx
+  rw [hx]
+  have ha2 : a / 2 ≤ a := by linarith
+  simp [ha2]
+
+private lemma deriv_rampF_left {a b x : ℝ} (hx : x ∈ Set.Ioo (a / 2) a) :
+    deriv (rampF a b) x = 2 / Real.sqrt a := by
+  have hEq : rampF a b =ᶠ[nhds x] fun y => (2 / Real.sqrt a) * (y - a / 2) := by
+    filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
+    unfold rampF
+    simp [not_le.mpr hy.1, hy.2]
+  rw [hEq.deriv_eq]
+  exact (((hasDerivAt_id x).sub_const (a / 2)).const_mul (2 / Real.sqrt a)
+    |>.congr_deriv (mul_one _)).deriv
+
+private lemma deriv_rampF_mid {a b x : ℝ} (ha : 0 < a) (hx : x ∈ Set.Ioo a b) :
+    deriv (rampF a b) x = 1 / (2 * Real.sqrt x) := by
+  have hEq : rampF a b =ᶠ[nhds x] Real.sqrt := by
+    filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
+    exact rampF_eq_sqrt ha hy.1.le hy.2.le
+  rw [hEq.deriv_eq]
+  exact (Real.hasDerivAt_sqrt (lt_trans ha hx.1).ne').deriv
+
+private lemma deriv_rampF_right {a b x : ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (hx : x ∈ Set.Ioo b (2 * b)) :
+    deriv (rampF a b) x = -1 / Real.sqrt b := by
+  have hEq : rampF a b =ᶠ[nhds x] fun y => (1 / Real.sqrt b) * (2 * b - y) := by
+    filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
+    unfold rampF
+    have h1 : ¬ y ≤ a / 2 := not_le.mpr (by linarith [hy.1])
+    have h2 : ¬ y < a := not_lt.mpr (by linarith [hy.1])
+    have h3 : ¬ y ≤ b := not_le.mpr hy.1
+    simp [h1, h2, h3, hy.2]
+  rw [hEq.deriv_eq]
+  have hd : HasDerivAt (fun y => (1 / Real.sqrt b) * (2 * b - y)) (-1 / Real.sqrt b) x := by
+    refine (((hasDerivAt_id x).const_sub (2 * b)).const_mul (1 / Real.sqrt b)).congr_deriv ?_
+    ring
+  exact hd.deriv
+
+/-- **Integrated Dirichlet energy of `rampF` (Lemma 15):**
+`∫ x in (a / 2)..(2 * b), deriv (rampF a b) x ^ 2 = log (b / a) / 4 + 3`. -/
+theorem rampF_dirichlet_integral {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    ∫ x in (a / 2)..(2 * b), deriv (rampF a b) x ^ 2 = Real.log (b / a) / 4 + 3 := by
+  have hb : 0 < b := lt_of_lt_of_le ha hab
+  have hle1 : a / 2 ≤ a := by linarith
+  have hle3 : b ≤ 2 * b := by linarith
+  set f : ℝ → ℝ := fun x => deriv (rampF a b) x ^ 2
+  have eq1 : Set.EqOn (fun _ : ℝ => (2 / Real.sqrt a) ^ 2) f (Set.Ioo (a / 2) a) :=
+    fun x hx => by simp only [f, deriv_rampF_left hx]
+  have eq2 : Set.EqOn (fun x : ℝ => (1 / (2 * Real.sqrt x)) ^ 2) f (Set.Ioo a b) :=
+    fun x hx => by simp only [f, deriv_rampF_mid ha hx]
+  have eq3 : Set.EqOn (fun _ : ℝ => (-1 / Real.sqrt b) ^ 2) f (Set.Ioo b (2 * b)) :=
+    fun x hx => by simp only [f, deriv_rampF_right ha hab hx]
+  have hint1 : IntervalIntegrable f MeasureTheory.volume (a / 2) a :=
+    intervalIntegrable_const.congr_uIoo (Set.uIoo_of_le hle1 ▸ eq1)
+  have hcont2 : ContinuousOn (fun x : ℝ => (1 / (2 * Real.sqrt x)) ^ 2) (Set.uIcc a b) := by
+    rw [Set.uIcc_of_le hab]
+    refine ((continuousOn_const.div (continuousOn_const.mul Real.continuous_sqrt.continuousOn) ?_).pow 2)
+    intro x hx
+    have hxpos : 0 < x := lt_of_lt_of_le ha hx.1
+    exact mul_ne_zero two_ne_zero (Real.sqrt_pos.mpr hxpos).ne'
+  have hint2_aux : IntervalIntegrable (fun x : ℝ => (1 / (2 * Real.sqrt x)) ^ 2)
+      MeasureTheory.volume a b := hcont2.intervalIntegrable
+  have hint2 : IntervalIntegrable f MeasureTheory.volume a b :=
+    hint2_aux.congr_uIoo (Set.uIoo_of_le hab ▸ eq2)
+  have hint3 : IntervalIntegrable f MeasureTheory.volume b (2 * b) :=
+    intervalIntegrable_const.congr_uIoo (Set.uIoo_of_le hle3 ▸ eq3)
+  have I1 : ∫ x in (a / 2)..a, f x = 2 := by
+    rw [intervalIntegral.integral_congr_Ioo_of_le hle1 eq1.symm,
+      intervalIntegral.integral_const, smul_eq_mul, left_ramp_energy ha]
+  have I2 : ∫ x in a..b, f x = (1 / 4 : ℝ) * Real.log b - (1 / 4 : ℝ) * Real.log a := by
+    rw [intervalIntegral.integral_congr_Ioo_of_le hab eq2.symm]
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (f := fun t => (1 / 4 : ℝ) * Real.log t) ?_ hint2_aux
+    intro x hx
+    rw [Set.uIcc_of_le hab] at hx
+    exact middle_energy_antideriv (lt_of_lt_of_le ha hx.1)
+  have I3 : ∫ x in b..(2 * b), f x = 1 := by
+    rw [intervalIntegral.integral_congr_Ioo_of_le hle3 eq3.symm,
+      intervalIntegral.integral_const, smul_eq_mul, right_ramp_energy hb]
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hint1.trans hint2) hint3,
+    ← intervalIntegral.integral_add_adjacent_intervals hint1 hint2, I1, I2, I3]
+  exact total_ramp_dirichlet_budget ha hb
+
+/-- **Integrated `q`-length bound (Lemma 15 / Section 9.1):** under logarithmic lapse oscillation on
+`[a, b]`, `∫ x in a..b, exp (-lx x) ≤ exp (3 - lb) * √b * (2√b - 2√a)`. -/
+theorem q_length_integral_le {a b lb : ℝ} {lx : ℝ → ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (hlx : ContinuousOn lx (Set.Icc a b))
+    (hosc : ∀ x ∈ Set.Icc a b, |lb - lx x| ≤ Real.log (b / x) / 2 + 3) :
+    ∫ x in a..b, Real.exp (-lx x) ≤
+      (Real.exp (3 - lb) * Real.sqrt b) * (2 * Real.sqrt b - 2 * Real.sqrt a) := by
+  have hint_lhs : IntervalIntegrable (fun x => Real.exp (-lx x)) MeasureTheory.volume a b := by
+    refine ContinuousOn.intervalIntegrable ?_
+    rw [Set.uIcc_of_le hab]
+    exact Real.continuous_exp.comp_continuousOn hlx.neg
+  have hcont_inv : ContinuousOn (fun x : ℝ => 1 / Real.sqrt x) (Set.uIcc a b) := by
+    rw [Set.uIcc_of_le hab]
+    refine continuousOn_const.div Real.continuous_sqrt.continuousOn fun x hx =>
+      (Real.sqrt_pos.mpr (lt_of_lt_of_le ha hx.1)).ne'
+  have hint_inv : IntervalIntegrable (fun x : ℝ => 1 / Real.sqrt x) MeasureTheory.volume a b :=
+    hcont_inv.intervalIntegrable
+  have hint_rhs : IntervalIntegrable
+      (fun x : ℝ => (Real.exp (3 - lb) * Real.sqrt b) * (1 / Real.sqrt x))
+      MeasureTheory.volume a b := hint_inv.const_mul _
+  have hmono : ∫ x in a..b, Real.exp (-lx x) ≤
+      ∫ x in a..b, (Real.exp (3 - lb) * Real.sqrt b) * (1 / Real.sqrt x) := by
+    refine intervalIntegral.integral_mono_on hab hint_lhs hint_rhs fun x hx => ?_
+    simpa [div_eq_mul_inv] using q_density_upper_bound (lt_of_lt_of_le ha hx.1) hx.2 (hosc x hx)
+  have heval : ∫ x in a..b, (1 / Real.sqrt x) = 2 * Real.sqrt b - 2 * Real.sqrt a := by
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (f := fun t => 2 * Real.sqrt t) ?_ hint_inv
+    intro x hx
+    rw [Set.uIcc_of_le hab] at hx
+    exact q_antideriv_hasDerivAt (lt_of_lt_of_le ha hx.1)
+  rw [intervalIntegral.integral_const_mul, heval] at hmono
+  exact hmono
+
+/-- Uniform `a`-independent bound on the integrated `q`-length over `[a, b]`. -/
+theorem q_length_integral_uniform_le {a b lb : ℝ} {lx : ℝ → ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (hlx : ContinuousOn lx (Set.Icc a b))
+    (hosc : ∀ x ∈ Set.Icc a b, |lb - lx x| ≤ Real.log (b / x) / 2 + 3) :
+    ∫ x in a..b, Real.exp (-lx x) ≤ 2 * b * Real.exp (3 - lb) :=
+  (q_length_integral_le ha hab hlx hosc).trans (q_length_uniform_bound ha hab)
+
+/-- **Subcritical weighted integral bound (`0 ≤ p < 2`):** under logarithmic lapse oscillation on
+`[a, b]`, `∫ x in a..b, exp (-p * lx x) ≤ 2 * b * exp (p * (3 - lb)) / (2 - p)`. -/
+theorem subcritical_weight_integral_le {p a b lb : ℝ} {lx : ℝ → ℝ}
+    (hp0 : 0 ≤ p) (hp2 : p < 2) (ha : 0 < a) (hab : a ≤ b)
+    (hlx : ContinuousOn lx (Set.Icc a b))
+    (hosc : ∀ x ∈ Set.Icc a b, |lb - lx x| ≤ Real.log (b / x) / 2 + 3) :
+    ∫ x in a..b, Real.exp (-p * lx x) ≤ 2 * b * Real.exp (p * (3 - lb)) / (2 - p) := by
+  have hb : 0 < b := lt_of_lt_of_le ha hab
+  have hint_lhs : IntervalIntegrable (fun x => Real.exp (-p * lx x)) MeasureTheory.volume a b := by
+    refine ContinuousOn.intervalIntegrable ?_
+    rw [Set.uIcc_of_le hab]
+    exact Real.continuous_exp.comp_continuousOn (continuousOn_const.mul hlx)
+  have hcont_rpow : ContinuousOn (fun x : ℝ => x ^ (-(p / 2))) (Set.uIcc a b) := by
+    rw [Set.uIcc_of_le hab]
+    exact ContinuousOn.rpow_const continuousOn_id fun x hx =>
+      Or.inl (lt_of_lt_of_le ha hx.1).ne'
+  have hint_rpow : IntervalIntegrable (fun x : ℝ => x ^ (-(p / 2))) MeasureTheory.volume a b :=
+    hcont_rpow.intervalIntegrable
+  set C : ℝ := Real.exp (p * (3 - lb)) * b ^ (p / 2)
+  have hint_rhs : IntervalIntegrable (fun x : ℝ => C * x ^ (-(p / 2))) MeasureTheory.volume a b :=
+    hint_rpow.const_mul C
+  have hmono : ∫ x in a..b, Real.exp (-p * lx x) ≤ ∫ x in a..b, C * x ^ (-(p / 2)) := by
+    refine intervalIntegral.integral_mono_on hab hint_lhs hint_rhs fun x hx => ?_
+    have hxpos : 0 < x := lt_of_lt_of_le ha hx.1
+    have hdens := general_p_density_bound hp0 hxpos hx.2 (hosc x hx)
+    have hrw : (b / x) ^ (p / 2) = b ^ (p / 2) * x ^ (-(p / 2)) := by
+      rw [Real.div_rpow hb.le hxpos.le, div_eq_mul_inv, Real.rpow_neg hxpos.le]
+    simpa [C, hrw, mul_assoc] using hdens
+  rw [intervalIntegral.integral_const_mul,
+    integral_rpow (Or.inl (by linarith : -1 < -(p / 2)))] at hmono
+  have hden : (0 : ℝ) < -(p / 2) + 1 := by linarith
+  have ha_nonneg : (0 : ℝ) ≤ a ^ (-(p / 2) + 1) := Real.rpow_nonneg ha.le _
+  have hC_nonneg : 0 ≤ C := mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg hb.le _)
+  have hsub : (b ^ (-(p / 2) + 1) - a ^ (-(p / 2) + 1)) / (-(p / 2) + 1) ≤
+      b ^ (-(p / 2) + 1) / (-(p / 2) + 1) :=
+    div_le_div_of_nonneg_right (by linarith) hden.le
+  have hprod : b ^ (p / 2) * b ^ (-(p / 2) + 1) = b := by
+    rw [← Real.rpow_add hb]
+    have hexp : p / 2 + (-(p / 2) + 1) = 1 := by ring
+    rw [hexp, Real.rpow_one]
+  calc ∫ x in a..b, Real.exp (-p * lx x)
+      ≤ C * ((b ^ (-(p / 2) + 1) - a ^ (-(p / 2) + 1)) / (-(p / 2) + 1)) := hmono
+    _ ≤ C * (b ^ (-(p / 2) + 1) / (-(p / 2) + 1)) := mul_le_mul_of_nonneg_left hsub hC_nonneg
+    _ = (Real.exp (p * (3 - lb)) * (b ^ (p / 2) * b ^ (-(p / 2) + 1))) / (-(p / 2) + 1) := by
+        dsimp [C]; ring
+    _ = Real.exp (p * (3 - lb)) * b / (-(p / 2) + 1) := by rw [hprod]
+    _ = 2 * b * Real.exp (p * (3 - lb)) / (2 - p) := by
+        have h2p : (2 - p : ℝ) ≠ 0 := by linarith
+        have h1p : (-(p / 2) + 1 : ℝ) ≠ 0 := hden.ne'
+        rw [div_eq_div_iff h1p h2p]
+        ring
+
+/-- **Critical `p = 2` majorant integral:** `∫ x in a..b, b / x = b * log (b / a)`. -/
+theorem borderline_majorant_integral {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    ∫ x in a..b, b / x = b * Real.log (b / a) := by
+  have hb : 0 < b := lt_of_lt_of_le ha hab
+  have hfun : (fun x : ℝ => b / x) = fun x => b * x⁻¹ := funext fun _ => div_eq_mul_inv _ _
+  rw [hfun, intervalIntegral.integral_const_mul, integral_inv_of_pos ha hb]
+
+/-- **Critical `p = 2` majorant divergence:** `∫ x in a..b, b / x` is unbounded over `a ∈ (0, b]`. -/
+theorem borderline_majorant_unbounded {b : ℝ} (hb : 0 < b) (M : ℝ) :
+    ∃ a, 0 < a ∧ a ≤ b ∧ M < ∫ x in a..b, b / x := by
+  obtain ⟨a, ha, hab, hM⟩ := exponent_two_unbounded hb (M / b)
+  refine ⟨a, ha, hab, ?_⟩
+  rw [borderline_majorant_integral ha hab]
+  exact (div_lt_iff₀' hb).mp hM
 
 end StationaryEnds

@@ -7,7 +7,8 @@ public import Mathlib
 
 The triangular coefficients `c n k = (n choose k) * ∏_{j=k}^{n-1} (j + 1/2)` satisfy the
 curvature cancellation `(n - k) c n k = (k + 1)(k + 1/2) c n (k+1)` and the diagonal recurrence
-`c (n+1) k = (n + k + 1/2) c n k + c n (k-1)` for all `n, k`. In any commutative differential
+`c (n+1) k = (n + k + 1/2) c n k + c n (k-1)` for `k ≥ 1` (with `c (n+1) 0 = (n + 1/2) c n 0` at
+`k = 0`). In any commutative differential
 `ℚ`-algebra with `D b = -ρ - b²` and `D P_k = P_{k+1} + k(k - 1/2) ρ P_{k-1}`, the sequence
 `Y (n+1) = D (Y n) + (2n + 1/2) b Y n`, `Y 0 = P 0`, is `∑ₖ c n k b^(n-k) P k` (`m3_identity`).
 With formal powers `E n = A^(2n+1/2)` this is the identity (M3) for `(A² ∂ₛ)ⁿ (A^(1/2) φ)`

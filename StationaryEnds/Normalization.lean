@@ -10,8 +10,9 @@ public import StationaryEnds.STF
   (`hansenSeq_linear`, `hansenSeq_neg`).
 * The factorial class `|T_n| ≤ C Lⁿ n!` of (M1) is closed under rank-wise scalings `|c_n| ≤ Kⁿ⁺¹`
   (`factorialBound_scale`), under rank-wise linear isometries and under the action of `O(3)` on
-  tensors (`rot_inner`, `norm_rot`, `factorialClass_rot`). The normalization by `n!` leaves the
-  class (`factorial_rescale_leaves_class`).
+  tensors (`rot_inner`, `norm_rot`, `factorialClass_rot`), which preserves the STF subspace and
+  commutes with `stfProj` and `stfMul` (`rot_mem_stf`, `rot_stfProj`, `rot_stfMul`). The
+  normalization by `n!` leaves the class (`factorial_rescale_leaves_class`).
 * Hilbert–Schmidt versus max norm: `|T|_max ≤ |T|_HS ≤ (√3)ⁿ |T|_max` (`hs_max_equiv`).
 -/
 
@@ -195,6 +196,152 @@ theorem factorialClass_rot (R : Matrix (Fin 3) (Fin 3) ℝ) (hR : R.transpose * 
     (T : (n : ℕ) → Tensor n) :
     FactorialClass (fun n => rot R (T n)) ↔ FactorialClass T := by
   simp [FactorialClass, norm_rot R hR]
+
+/-- Matrix action distributes over tensor products in every pair of ranks. -/
+theorem rot_tprod (R : Matrix (Fin 3) (Fin 3) ℝ) (a : Tensor n) (b : Tensor m) :
+    rot R (tprod a b) = tprod (rot R a) (rot R b) := by
+  ext I
+  simp only [rot_apply, tprod_apply]
+  rw [sum_split, Finset.sum_mul_sum]
+  refine Finset.sum_congr rfl fun j₁ _ => Finset.sum_congr rfl fun j₂ _ => ?_
+  simp only [append_comp_castAdd, append_comp_natAdd]
+  have hprod : (∏ k : Fin (n + m), R (I k) (Fin.append j₁ j₂ k)) =
+      (∏ k₁ : Fin n, R (I (Fin.castAdd m k₁)) (j₁ k₁)) *
+        ∏ k₂ : Fin m, R (I (Fin.natAdd n k₂)) (j₂ k₂) := by
+    rw [Fin.prod_univ_add]
+    simp
+  rw [hprod]
+  simp only [Function.comp_apply]
+  ring
+
+lemma rot_adjoint (R : Matrix (Fin 3) (Fin 3) ℝ) (S T : Tensor n) :
+    inner ℝ (rot R S) T = inner ℝ S (rot R.transpose T) := by
+  rw [tensor_inner_eq, tensor_inner_eq]
+  simp only [rot_apply, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+  ring
+
+lemma rot_isSymm (R : Matrix (Fin 3) (Fin 3) ℝ) {T : Tensor n} (hT : IsSymm T) :
+    IsSymm (rot R T) := by
+  intro σ i
+  simp only [rot_apply]
+  refine Fintype.sum_equiv (σ.arrowCongr (Equiv.refl (Fin 3))) _ _ fun j => ?_
+  have hj : (σ.arrowCongr (Equiv.refl (Fin 3))) j = j ∘ σ.symm := rfl
+  rw [hj, hT σ.symm j]
+  congr 1
+  exact Fintype.prod_equiv σ _ _ fun k => by simp
+
+lemma rot_isTraceFree (R : Matrix (Fin 3) (Fin 3) ℝ) (hR : R.transpose * R = 1)
+    {T : Tensor n} (hT : IsTraceFree T) : IsTraceFree (rot R T) := by
+  have hδ : ∀ a b : Fin 3, ∑ c : Fin 3, R c a * R c b = if a = b then 1 else 0 := by
+    intro a b
+    have := congrFun (congrFun hR a) b
+    simpa [Matrix.mul_apply, Matrix.one_apply] using this
+  intro i p q hpq
+  simp only [rot_apply]
+  rw [Finset.sum_comm]
+  set S : Finset (Fin n) := (univ.erase q).erase p
+  have h_factor_sum : ∀ j : Fin n → Fin 3,
+      (∑ c : Fin 3, (∏ k : Fin n, R (Function.update (Function.update i p c) q c k) (j k)) * T j) =
+        ((∏ k ∈ S, R (i k) (j k)) * (if j q = j p then 1 else 0)) * T j := by
+    intro j
+    rw [← Finset.sum_mul]
+    congr 1
+    have hsplit : ∀ c : Fin 3,
+        (∏ k : Fin n, R (Function.update (Function.update i p c) q c k) (j k)) =
+          (∏ k ∈ S, R (i k) (j k)) * (R c (j q) * R c (j p)) := by
+      intro c
+      set g : Fin n → ℝ := fun k => R (Function.update (Function.update i p c) q c k) (j k)
+      rw [← Finset.mul_prod_erase univ g (mem_univ q),
+        ← Finset.mul_prod_erase (univ.erase q) g (mem_erase.mpr ⟨hpq, mem_univ p⟩)]
+      have hq : g q = R c (j q) := by simp [g]
+      have hp : g p = R c (j p) := by simp [g, hpq]
+      have hS : ∏ k ∈ S, g k = ∏ k ∈ S, R (i k) (j k) := by
+        refine Finset.prod_congr rfl fun k hk => ?_
+        have hkp : k ≠ p := (mem_erase.mp hk).1
+        have hkq : k ≠ q := (mem_erase.mp (mem_erase.mp hk).2).1
+        simp [g, hkp, hkq]
+      rw [hq, hp, hS]
+      ring
+    simp_rw [hsplit, ← Finset.mul_sum, hδ]
+  rw [Finset.sum_congr rfl fun j _ => h_factor_sum j]
+  set F : (Fin n → Fin 3) → ℝ := fun j =>
+    ((∏ k ∈ S, R (i k) (j k)) * (if j q = j p then 1 else 0)) * T j
+  let τ : Fin 3 → (Fin n → Fin 3) → (Fin n → Fin 3) := fun a j =>
+    Function.update (Function.update j p (j p + a)) q (j q + a)
+  have hτ_inv : ∀ (a : Fin 3) (j : Fin n → Fin 3), τ (-a) (τ a j) = j := by
+    intro a j
+    funext k
+    by_cases hkq : k = q
+    · subst hkq; simp [τ]
+    · by_cases hkp : k = p
+      · subst hkp; simp [τ, hpq]
+      · simp [τ, hkq, hkp]
+  have hshift : ∀ a : Fin 3, ∑ j, F j = ∑ j, F (τ a j) := by
+    intro a
+    let ea : Equiv.Perm (Fin n → Fin 3) :=
+      ⟨τ a, τ (-a), hτ_inv a, fun j => by simpa using hτ_inv (-a) j⟩
+    exact (Equiv.sum_comp ea F).symm
+  have h3 : (3 : ℝ) * ∑ j, F j = ∑ j, ∑ a : Fin 3, F (τ a j) := by
+    have hc : ∑ _a : Fin 3, ∑ j, F j = (3 : ℝ) * ∑ j, F j := by
+      simp [Finset.sum_const, nsmul_eq_mul]
+    rw [← hc, Finset.sum_congr rfl fun a _ => hshift a, Finset.sum_comm]
+  have hinner : ∀ j : Fin n → Fin 3, ∑ a : Fin 3, F (τ a j) = 0 := by
+    intro j
+    have hS : ∀ a : Fin 3, ∏ k ∈ S, R (i k) (τ a j k) = ∏ k ∈ S, R (i k) (j k) := by
+      intro a
+      refine Finset.prod_congr rfl fun k hk => ?_
+      have hkp : k ≠ p := (mem_erase.mp hk).1
+      have hkq : k ≠ q := (mem_erase.mp (mem_erase.mp hk).2).1
+      simp [τ, hkp, hkq]
+    have hqp_eq : ∀ a : Fin 3, (τ a j q = τ a j p) ↔ (j q = j p) := by
+      intro a
+      simp [τ, hpq]
+    by_cases hqp : j q = j p
+    · have hterm : ∀ a : Fin 3, F (τ a j) =
+          (∏ k ∈ S, R (i k) (j k)) *
+            T (Function.update (Function.update j p (j p + a)) q (j p + a)) := by
+        intro a
+        have hcond : τ a j q = τ a j p := (hqp_eq a).mpr hqp
+        simp only [F, hS a, hcond, ↓reduceIte, mul_one]
+        simp [τ, hqp]
+      simp_rw [hterm, ← Finset.mul_sum]
+      have htr : ∑ a : Fin 3,
+          T (Function.update (Function.update j p (j p + a)) q (j p + a)) = 0 :=
+        (Equiv.sum_comp (Equiv.addLeft (j p))
+          (fun c => T (Function.update (Function.update j p c) q c))).trans (hT j p q hpq)
+      rw [htr, mul_zero]
+    · refine Finset.sum_eq_zero fun a _ => ?_
+      have hcond : ¬ (τ a j q = τ a j p) := mt (hqp_eq a).mp hqp
+      simp only [F, hcond, ↓reduceIte, mul_zero, zero_mul]
+  simp_rw [hinner, Finset.sum_const_zero] at h3
+  linarith
+
+/-- Orthogonal matrices preserve the STF subspace in every rank. -/
+theorem rot_mem_stf (R : Matrix (Fin 3) (Fin 3) ℝ) (hR : R.transpose * R = 1)
+    {T : Tensor n} (hT : T ∈ stf n) : rot R T ∈ stf n :=
+  ⟨rot_isSymm R hT.1, rot_isTraceFree R hR hT.2⟩
+
+/-- Orthogonal matrices commute with the orthogonal STF projection in every rank. -/
+theorem rot_stfProj (R : Matrix (Fin 3) (Fin 3) ℝ) (hR : R.transpose * R = 1) (T : Tensor n) :
+    rot R (stfProj n T) = stfProj n (rot R T) := by
+  have hRT : R.transpose.transpose * R.transpose = 1 := by
+    rw [Matrix.transpose_transpose]
+    exact mul_eq_one_comm.mp hR
+  symm
+  refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero
+    (rot_mem_stf R hR (stfProj_mem T)) fun w hw => ?_
+  rw [inner_sub_left, rot_adjoint, rot_adjoint, ← inner_sub_left]
+  have hw' : rot R.transpose w ∈ stf n := rot_mem_stf R.transpose hRT hw
+  rw [← stfProj_of_mem hw', ← inner_stfProj, map_sub, stfProj_idem, sub_self, inner_zero_left]
+
+/-- Orthogonal matrices act by algebra homomorphisms on the STF product. -/
+theorem rot_stfMul (R : Matrix (Fin 3) (Fin 3) ℝ) (hR : R.transpose * R = 1)
+    (a : Tensor n) (b : Tensor m) :
+    rot R (stfMul a b) = stfMul (rot R a) (rot R b) := by
+  unfold stfMul
+  rw [rot_stfProj R hR, rot_tprod]
 
 /-! ### Hilbert–Schmidt versus max norm -/
 

@@ -380,8 +380,8 @@ theorem l1_convolution_le (f g : ℕ → ℝ) (hf : ∀ n, 0 ≤ f n) (hg : ∀ 
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp hq
     omega
 
-/-- **`ℓ¹` Banach-algebra bound** for the graded STF product: the truncated sum norm is
-submultiplicative. -/
+/-- **Truncated `ℓ¹` Banach-algebra bound** for the graded STF product: every finite partial-sum
+norm is submultiplicative with constant `1`. -/
 theorem l1_norm_gmul_le (a b : Graded) (N : ℕ) :
     ∑ n ∈ range N, ‖gmul a b n‖ ≤ (∑ n ∈ range N, ‖a n‖) * ∑ n ∈ range N, ‖b n‖ :=
   (Finset.sum_le_sum fun n _ => norm_gmul_le a b n).trans
