@@ -4,52 +4,61 @@ version: "v0.4"
 project:
   name: "StationaryEnds"
   description: >-
-    StationaryEnds is the Lean 4 (v4.36.0) / Mathlib companion library to the
-    preprint "Stationary vacuum ends and their multipole moments"
-    (https://doi.org/10.5281/zenodo.25266611; Hexagon 2612.03416,
-    https://hexagonmath.org/abs/2612.03416). The paper proves three results on
-    four-dimensional strictly stationary vacuum ends outside a compact set:
-    prescription and classification of analytic ends by their Geroch-Hansen
-    mass and current multipole moments across positive, negative and zero mass
-    (Theorem 1); real-analytic conformal completion at spatial infinity from an
+    Lean 4 (v4.36.0) / Mathlib (v4.36.0) companion to "Stationary vacuum ends
+    and their multipole moments" (https://doi.org/10.5281/zenodo.25266611;
+    Hexagon 2612.03416). The paper proves three theorems for four-dimensional
+    strictly stationary vacuum ends outside a compact set: prescription and
+    classification of analytic ends by their Geroch-Hansen mass and current
+    multipole moments across positive, negative and zero mass (Theorem 1);
+    real-analytic conformal completion at spatial infinity from an
     asymptotically flat radial chart without assuming nonzero mass (Theorem 2);
     and equivalence of rest-space, conformal-orbit, spacetime-geodesic and
-    weighted completeness for the sharp range |p| < 2 (Theorem 3). From Lean's
-    standard axioms only and under the stated hypotheses of each theorem, the
-    library formalizes the finite-dimensional algebraic and one-dimensional
-    analytic core of those proofs in 114 named theorem declarations (plus
-    supporting lemmas) across seven modules. STF and Normalization: the real
-    symmetric trace-free tensor algebra on R^3 with orthogonal STF projection,
-    projection-absorbing contractive commutative and associative projected
-    product, the truncated l1 graded convolution bound, O(3) isometric algebra
-    automorphisms preserving the (M1) factorial growth class, sharpness of the
-    n! rescaling threshold, Hilbert-Schmidt versus max-norm equivalence, and
-    the commutator-free iterated projected Leibniz rule. QuotientBinomial
-    (Lemma 5): Vandermonde submultiplicativity of the weights (n+1)^p / C(n,j)
-    (algebra constant 1), Cartesian derivative and Euler (E-1)^(-1) cost bounds
-    (factor 3), the radial lift identity
-    Delta(s^j P) = 2j(2l+2j+1) s^(j-1) P + s^j Delta P of eq. (3.1) over any
-    commutative R-algebra with three coordinate derivations, the lift ratios
-    3/4, 8/15 and <= 25/48 (degree >= 4), the defect contraction < 1/4 and the
-    Neumann sum <= 25/36 < 3/4. Recurrence and Inversion (Appendix B): the (M3)
-    formal-power recurrence with curvature cancellation, the (M4) Ricci-data
-    inversion formula over a differential field, and constancy (2F'^2 - F F'')/F^6
-    = 4a^2 of the Kerr ray invariant. RadialGauge and PhysicalCompleteness
-    provide supporting library theorems for the pointwise Ernst hyperboloid
-    pullback, Lemma 10's factored radial matrices, zero-Ricci Hansen collapse
-    (Lemma 9), abstract origin centering (eq. (1.7)), and the one-dimensional
-    logarithmic-capacity ramp Dirichlet integral and subcritical 0 <= p < 2 /
-    borderline p = 2 weighted integral estimates (Lemma 15, Section 9.1). Ten
-    flagship theorems across three result groups are exposed in a Mathlib-only
-    Challenge.lean and checked against Solution.lean by lake comparator. Not
-    formalized (prose proofs in the paper
-    only): infinite-dimensional Banach contraction assemblies (Proposition 11,
-    Section 8), Killing-field Gronwall ODE estimates (Lemma 13), 3D elliptic
-    integration by parts of the lapse equation and interior/boundary
-    Schauder/Morrey-Nirenberg regularity (Sections 7-9), the Bochner
-    curvature-decay bootstrap (Section 9.2), 3D Riemannian curve-length,
-    volume-growth and rescaled-annulus geometry (Section 9, Appendix A), and
-    therefore Theorems 1-3 and Corollary 4 end to end.
+    weighted completeness for |p| < 2 together with asymptotic flatness from
+    cubic volume growth (Theorem 3 and Appendix A). Seven flagship theorems in
+    Challenge.lean (imports only Mathlib; 3,541 library theorems
+    #guard_msgs-audited under propext, Classical.choice and Quot.sound)
+    establish: (1) unconditional 4D Ricci-flat realization
+    (prescribed_moments_4d_vacuum) of every factorial-class STF moment pair
+    (Mₙ, Jₙ) with J₀ = 0 and arbitrary real M₀ by an explicit C³ stationary
+    asymptotically flat Lorentzian metric g₄ with exact undilated moments
+    (Mₙ, Jₙ) via the covariant Geroch-Hansen recursion (proved in the library
+    equal to the iterative-STF eq. (1.5) recursion at 0), exact paper twist
+    sign F = -V⁻² ⋆_γ dω, rest-space ADM mass M₀, and compiled 4D vacuum
+    realizations of the Kerr moment lists (m > 0, a ≠ 0, ADM mass m) and
+    zero-mass orthogonal dipoles (M₀ = 0, M₁ ⊥ J₁, ADM mass 0); (2) the exact
+    Dirac-monopole NUT topological obstruction (prescribed_moments_nut_obstruction)
+    with +2J₀ monopole, outward flux tending to 8πJ₀, and no C¹ shift primitive
+    on any exterior region (proved for general monopole two-forms and for the
+    constructed J₀ ≠ 0 radial solutions); (3) the radial-gauge marked
+    classification biconditional (factorial_class_iff_analytic_radial_solution)
+    including Lemma 9 for every solution, unrestricted analytic uniqueness
+    without smallness, decaying shift uniqueness up to df, and flatness iff zero
+    moments; (4) quasilinear_elliptic_real_analyticity from scratch on R³ with
+    the nonlinear Schwarzschild potential witness u = m/(1 - m²|x|²); (5)
+    smooth_einstein_ernst_moments_factorial (Müller zum Hagen real-analyticity
+    for C^∞ solutions of the literal harmonic-coordinate 3D Einstein-Ernst
+    system and hyperboloid constraint, plus Cauchy-estimate factorial bounds for
+    rescaled interior Taylor coefficients of the physical Hansen potentials at
+    0 ∈ U, with flat Minkowski witness g = gi = I, Y = (0, 0, 1/2) and non-flat
+    harmonic-coordinate Schwarzschild witness of mass -m with Ric₀₀ ≠ 0); (6)
+    origin_centering_and_chart_rigidity (injectivity and unique origin centering
+    in every rank, O(3) × {±1} moment covariance and 4D Ricci pullback, and
+    asymptotic-chart rigidity); and (7)
+    completion_straightening_and_nested_ball_analyticity (Theorem 2 Sections
+    7-8 machinery: outgoing geodesic straightening eq. (8.1) with curved
+    witness, Lemma 14 radial gain, distributional Laplacian across the puncture,
+    Lipschitz extension and factored-pair uniqueness under ContinuousOn of both
+    forcing maps y ↦ Φ y (gᵢ y) (Wᵢ y) on the punctured ball, self-contained 3D
+    interior Schauder estimates, Morrey-Nirenberg X_j(D) product and
+    radial-average bounds, and nested-ball contraction to an interior
+    real-analytic fixed point on B_{1/2} for any abstract parameterized Poisson
+    solution operator DirichletSchauderB1 without an encoded boundary trace
+    condition, with nonlocal cubic witness). Supporting library modules outside
+    comparator.json also cover iterative-STF eq. (1.5) equivalence, Proposition
+    18 STF null-data bijection, curved eikonal contraction, Killing-field
+    asymptotic lemmas, Theorem 3(a) 1D ramp/weighted-completeness core, and
+    Section 9.2 / Appendix A conditional Riemannian comparison and dyadic
+    gluing interfaces.
   authors:
     - "Gilbert Alexandre"
   license: "Apache-2.0"
@@ -66,24 +75,30 @@ sources:
       - "Gilbert Alexandre"
     id: "https://doi.org/10.5281/zenodo.25266611"
     type: "paper"
-    location: "Sections 2-6, Section 9.1, and Appendix B (Lemmas 5, 9, 10, 15, eqs. (1.6)-(1.7), eq. (3.1), and Proposition 18)"
+    location: "Sections 1-9 and Appendices A-B (Theorem 1 existence, NUT obstruction, radial-gauge marked classification, Müller zum Hagen analyticity with literal harmonic Ricci, origin centering, O(3) covariance, chart rigidity, Theorem 2 Sections 7-8 machinery, Proposition 18, and Appendix A)"
     relationship: "formalizes"
     note: >-
       Preprint archived at Zenodo (https://doi.org/10.5281/zenodo.25266611) and
-      Hexagon 2612.03416 (https://hexagonmath.org/abs/2612.03416). The library
-      formalizes the algebraic and one-dimensional analytic results the paper's
-      proofs rest on: the O(3)-equivariant STF tensor Banach algebra and
-      projected jet Leibniz calculus, the quotient-binomial norm inequalities
-      and polynomial Laplacian lift identity of Lemma 5 and eq. (3.1), the
-      continuous logarithmic-capacity cutoff Dirichlet integral and subcritical
-      0 <= p < 2 / borderline p = 2 weighted integral estimates of Lemma 15 and
-      Section 9.1, the differential-algebra recurrences and Kerr ray invariant
-      of Appendix B (Proposition 18), and supporting pointwise radial-gauge and
-      centering lemmas (Lemmas 9-10, eq. (1.7)). It does not formalize Theorems
-      1-3, Corollary 4, Theorem 16 or Propositions 8, 11, 17 and 18 as a whole:
-      their infinite-dimensional Banach fixed-point, 3D elliptic PDE, ODE and
-      Riemannian-geometric arguments are proved in prose and tested numerically
-      by the paper's Python verifiers.
+      Hexagon 2612.03416 (https://hexagonmath.org/abs/2612.03416). The seven
+      flagship theorems in Challenge.lean formalize Theorem 1 marked existence
+      with exact undilated covariant Geroch-Hansen moments, exact paper twist
+      sign and rest-space ADM mass M₀ (with 4D vacuum realizations of the Kerr
+      and zero-mass dipole moment lists), the J₀ ≠ 0 NUT flux 8πJ₀ obstruction
+      (for general monopole two-forms and constructed radial ends), unrestricted
+      radial-gauge marked uniqueness and decaying shift uniqueness, quasilinear
+      elliptic real-analyticity, Müller zum Hagen real-analyticity for the
+      literal harmonic-coordinate Einstein-Ernst system plus interior rescaled
+      Taylor-coefficient factorial bounds (with Minkowski and non-flat
+      mass-(-m) Schwarzschild witnesses), origin centering, O(3) × {±1}
+      covariance and asymptotic-chart rigidity, and the Theorem 2 Sections 7-8
+      machinery (geodesic straightening eq. (8.1), Lemma 14 removable
+      singularity including ContinuousOn of both forcing maps in factored-pair
+      uniqueness, self-contained 3D interior Schauder estimates, and
+      Morrey-Nirenberg nested-ball contraction to an interior analytic fixed
+      point for an abstract parameterized Poisson solution operator
+      DirichletSchauderB1 without an encoded boundary trace). Remaining
+      hypotheses and unformalized parts are disclosed in README.md. The paper
+      author also maintains this formalization.
     license: "CC-BY-4.0"
     author_endorsement: "participated"
 
@@ -91,42 +106,38 @@ related_formalizations: []
 
 status:
   scope: >-
-    Proved in Lean from standard axioms only under each theorem's stated
-    hypotheses: 114 named theorem declarations (together with supporting
-    lemmas) across seven modules (STF, QuotientBinomial, RadialGauge,
-    PhysicalCompleteness, Normalization, Recurrence, Inversion), all 114
-    guarded at build time in StationaryEnds/AxiomAudit.lean (included in Lake's
-    defaultTargets). They cover: (1) the 3D symmetric trace-free projection,
-    projection-absorbing contractive commutative associative STF product,
-    truncated l1 graded convolution bound, O(3) isometric STF algebra
-    automorphisms preserving the factorial moment growth class, sharpness of
-    the n! rescaling threshold, norm equivalence, and the commutator-free
-    iterated projected Leibniz rule; (2) the quotient-binomial norm algebra of
-    Lemma 5 (Vandermonde submultiplicativity with constant 1, derivative and
-    (E-1)^(-1) costs <= 3, the polynomial Laplacian lift identity eq. (3.1),
-    exact lift ratios 3/4, 8/15, <= 25/48 (degree >= 4), trace-defect
-    contraction < 1/4, and truncated Neumann sum <= 25/36 < 3/4); (3) the
-    differential-algebra (M3)/(M4) recurrences and Kerr ray constant 4a^2 of
-    Appendix B; and (4) supporting library lemmas on the continuous piecewise
-    logarithmic-capacity cutoff rampF on [a/2, 2b] with exact interval-integral
-    Dirichlet energy log(b/a)/4 + 3 (Lemma 15), the logarithmic lapse
-    oscillation bound eq. (9.2) from the Cauchy-Schwarz ramp hypothesis, the
-    integrated q-length bound <= e^(3-lb) sqrt(b) (2 sqrt(b) - 2 sqrt(a)) <=
-    2 b e^(3-lb), the uniform subcritical weighted integral bound
-    <= 2 b e^(p(3-lb)) / (2 - p) for 0 <= p < 2, the critical p = 2 majorant
-    integral b log(b/a) and its divergence as a -> 0+, the pointwise Ernst
-    hyperboloid pullback, factored 3x3 radial matrices (Lemma 10), zero-Ricci
-    Hansen collapse (Lemma 9) and abstract origin centering (eq. (1.7)). Ten
-    flagship theorems across groups (1)-(3) are restated in Challenge.lean over
-    Mathlib-only definitions and checked against Solution.lean by lake
-    comparator. Prose proof only (not formalized): infinite-dimensional Banach
-    contraction assemblies (Proposition 11, Section 8), Killing-field Gronwall
-    integration (Lemma 13), 3D elliptic integration by parts of the lapse
-    equation and Schauder/Morrey-Nirenberg regularity (Sections 7-9), the
-    Bochner curvature-decay bootstrap (Section 9.2), and 3D Riemannian
-    curve-length, volume-growth and rescaled-annulus theorems (Section 9,
-    Appendix A, Theorem 16, Proposition 17). Headline Theorems 1-3 and
-    Corollary 4 are therefore not formalized end to end.
+    Seven flagship theorems verified by 6-kernel lake comparator against
+    Challenge.lean (imports only Mathlib; 3,541 audited library theorems across
+    AxiomAudit1/2/3.lean): prescribed_moments_4d_vacuum (exact undilated
+    Geroch-Hansen moments (Mₙ, Jₙ), exact paper twist sign, rest-space ADM mass
+    M₀, 4D vacuum realizations of Kerr and zero-mass dipole moment lists),
+    prescribed_moments_nut_obstruction (+2J₀ monopole, 8πJ₀ flux, no C¹ shift
+    primitive for general monopole two-forms and constructed J₀ ≠ 0 ends),
+    factorial_class_iff_analytic_radial_solution (sharp radial-gauge
+    biconditional, Lemma 9 for every solution, unrestricted analytic uniqueness,
+    decaying shift uniqueness up to df, flatness iff zero moments),
+    quasilinear_elliptic_real_analyticity (from scratch on R³ with Schwarzschild
+    potential witness), smooth_einstein_ernst_moments_factorial (literal
+    harmonic-coordinate Ricci tensor and hyperboloid constraint, interior
+    rescaled Taylor-coefficient factorial bounds at 0 ∈ U, Minkowski and
+    non-flat mass-(-m) Schwarzschild witnesses),
+    origin_centering_and_chart_rigidity (general-rank centering, O(3) × {±1}
+    covariance, 4D Ricci pullback, asymptotic-chart rigidity), and
+    completion_straightening_and_nested_ball_analyticity (eq. (8.1) geodesic
+    straightening with curved witness, Lemma 14 radial gain, distributional
+    Laplacian across puncture, Lipschitz extension, factored-pair uniqueness
+    under ContinuousOn of both forcing maps y ↦ Φ y (gᵢ y) (Wᵢ y) on the
+    punctured ball, self-contained 3D interior Schauder, X_j(D) algebra and
+    radial-average bounds, and nested-ball contraction to an interior
+    real-analytic fixed point on B_{1/2} for any abstract parameterized Poisson
+    operator DirichletSchauderB1 without an encoded boundary trace, with
+    nonlocal cubic witness). Remaining hypotheses and unformalized parts
+    (time-slice ADM flux, general-end J₀ = 0 necessity and radial-gauge
+    reduction, harmonic-coordinate existence and C² → C^∞ bootstrap, boundary
+    trace / instantiation of DirichletSchauderB1 and C^{2,μ} uniqueness ball
+    for end-to-end Theorem 2, smooth angular variation family for Gauss
+    orthogonality, and Appendix A S³ singular homology, positive v_∞ > 0 proof
+    and cut-locus geometry) are itemized in README.md.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -136,76 +147,53 @@ automation:
     - method: "agent"
       models: ["GPT-6.3 Astra", "Gemini 4 Carbon", "Claude Opus 5.5"]
       framework: "Claude Code / Codex / Antigravity"
-      tool_setup: "Multi-agent Lean 4 formalization with build-time #guard_msgs in #print axioms (AxiomAudit default target), local 6-kernel lake comparator --paranoid replay, and Linux CI bubblewrap comparator check (Lean + NanoDa + con-ron)"
+      tool_setup: "Multi-agent Lean 4 formalization with build-time sharded #guard_msgs in #print axioms (3,541 theorems across 3 shards), local six-kernel lake comparator --paranoid replay, and Palomar core_notation_audit verification"
       cost:
-        wall_time: "2 days"
+        wall_time: "5 days"
         spend_usd: "subscription-based"
         hardware: "Apple Silicon workstation + cloud API"
-      prompting_notes: "Originated from the author's unpublished philosophical work in the foundations of physics; models formulated the theorems, proofs, and Lean 4 formalization under adversarial statement-fidelity and proof-account audits."
+      prompting_notes: "Originated from the author's unpublished philosophical work in the foundations of physics; models formulated the theorems, proofs, and Lean 4 formalization under independent blind-review and statement-fidelity audits."
   spend_usd: "subscription-based"
   notes: >-
-    The paper grew out of the author's unpublished philosophical work on the
-    foundations of physics, which was provided to large language models
-    (GPT-6.3 Astra, Gemini 4 Carbon and Claude Opus 5.5) to explore its
-    consequences in general relativity. The models formulated the theorems on
-    physical completeness and prescribed Geroch-Hansen multipole moments,
-    developed the proofs, and produced the standalone Python verification
-    scripts and this Lean 4 formalization. All 114 named theorem declarations
-    in the seven library modules are guarded to depend only on propext,
-    Classical.choice and Quot.sound via #guard_msgs in #print axioms in
-    StationaryEnds/AxiomAudit.lean (built automatically by lake build). Locally,
-    the Challenge/Solution pair is replayed via lake comparator --paranoid
-    (with --inadvisably-no-sandbox on macOS, where bubblewrap is unavailable)
-    through the Lean kernel and the five external checkers bundled with the
-    v4.36.0 toolchain (leanchecker-paranoid, lean4lean, nanoda_bin, con-leche,
-    con-ron); on Linux CI, scripts/verify-comparator.sh runs sandboxed lake
-    comparator with nanoda_bin and con-ron as a submitter pre-check ahead of
-    Palomar's own protected verification pipeline.
+    All 3,541 exported theorems in StationaryEnds depend only on propext,
+    Classical.choice and Quot.sound (enforced at build time in AxiomAudit1/2/3).
+    All 7 Challenge statements pass six-kernel lake comparator --paranoid locally.
 
 fidelity:
   divergences: >-
-    (1) Tensors are real arrays EuclideanSpace R (Fin n -> Fin 3) in an
-    orthonormal frame of flat R^3; the paper's algebra H of Appendix B is the
-    infinite l1 sum of complexified STF spaces with the Hermitian
-    Hilbert-Schmidt norm, whereas l1_norm_gmul_le proves the uniform truncated
-    l1 Cauchy-convolution inequality for every finite cutoff N and the complex
-    combination M + iJ is not formalized. Commutativity and associativity hold
-    up to canonical Fin slot reindexings. (2) The projected Leibniz rule is
-    proved for an abstract additive projection and derivation satisfying stated
-    compatibility hypotheses (whose projection-absorption hypothesis is
-    established concretely for stfProj by stfMul_stfProj_left/right); verifying
-    the covariant-derivative compatibility on a curved manifold remains in the
-    paper. (3) Lemma 5 is formalized as the scalar weight inequalities, lift
-    and defect ratios and truncated Neumann sum, plus the formal polynomial
-    identity eq. (3.1) in any commutative R-algebra with three coordinate
-    derivations; Banach-space operator assembly on analytic germs is prose.
-    (4) Supporting library lemmas in RadialGauge (not in Challenge.lean) treat
-    the Ernst hyperboloid reduction and Lemma 10 as pointwise real/3x3-matrix
-    identities, model the Hansen recursion with abstract Q-linear maps C, D, Rm
-    on one space (proving linearity, sign equivariance and zero-Ricci collapse,
-    not the full highest-order analysis of Lemma 9), and abstract the shift
-    action in eq. (1.7) as an injective linear map from R^3. (5) Supporting
-    library theorems in PhysicalCompleteness (not in Challenge.lean) for Lemma
-    15 and Section 9.1 prove continuity, compact support on [a/2, 2b], the
-    [a, b] square-root plateau and the Mathlib interval integral
-    int_(a/2)^(2b) (deriv (rampF a b) x)^2 dx = log(b/a)/4 + 3
-    (rampF_dirichlet_integral), together with eq. (9.2), the interval-integral
-    q-length bound <= e^(3-lb) sqrt(b) (2 sqrt(b) - 2 sqrt(a))
-    (q_length_integral_le), the uniform subcritical weighted integral bound
-    <= 2b e^(p(3-lb))/(2-p) for 0 <= p < 2 (subcritical_weight_integral_le),
-    and the critical p = 2 majorant integral int_a^b (b/x) dx = b log(b/a) and
-    its unboundedness as a' -> 0+ (borderline_majorant_integral,
-    borderline_majorant_unbounded). Still unformalized in the paper: the 3D
-    elliptic integration by parts of the stationary lapse equation producing
-    the assumed Cauchy-Schwarz inequality, the 3D Riemannian curve-length
-    reduction to the 1D radial integral, negative exponents -2 < p < 0 (reduced
-    to |p| in the paper), and geometric incompleteness examples at |p| = 2.
-    (6) O(3) is encoded as R^T R = 1 acting rank-wise. (7) The (M3) identity uses formal powers E n axiomatized
-    by D (E n) = (2n + 1/2) b E n and A^2 E n = E (n+1) in a commutative
-    Q-algebra; series convergence is not addressed. (8) The Kerr ray identity
-    is proved for the real profile F(w) = (1 + 4a^2 w^2)^(-1/2) using Mathlib's
-    deriv (with a standing for a N_z); complexified null-ray continuation and
-    the full Kerr multipole series of Appendix B are not formalized.
+    (1) Challenge.lean defines Geroch-Hansen moments via the unprojected
+    covariant recursion ghMoment (one STF projection at 0 where g(0) = I);
+    equivalence at 0 with the literal step-by-step iterative-STF eq. (1.5)
+    recursion is proved in StationaryEnds.Theorem1Full4D
+    (ghTensorSTF_at_zero_eq_ghMoment). (2) The Kerr witness in item 1 is a 4D
+    vacuum realization of the Kerr multipole moment lists with ADM mass m
+    (geometric isometry to the Kerr metric is not asserted in the statement).
+    (3) ADM mass = M₀ is proved for the rest-space metric k = V⁻¹γ, not the
+    t = const induced slice metric k - V α ⊗ α. (4) Necessity of J₀ = 0 in
+    item 2 is proved for the constructed radial ends and for any two-form with
+    a Dirac monopole term, not for an arbitrary analytically completed end, and
+    item 3 classifies analytic radial-gauge solutions rather than arbitrary
+    spacetime germs. (5) Item 5 uses the literal harmonic-coordinate Ricci
+    tensor and hyperboloid constraint for C^∞ solutions; its second clause
+    bounds rescaled interior Taylor coefficients of the physical Hansen
+    potentials at 0 ∈ U via Cauchy estimates (not Geroch-Hansen moments at i),
+    its non-flat Schwarzschild witness carries the reflected mass -m branch in
+    the paper's Z_M sign convention, and existence of harmonic coordinates and
+    C² → C^∞ elliptic regularity are not formalized. (6) Item 7 formalizes the
+    Sections 7-8 machinery without assembling end-to-end Theorem 2: Gauss
+    orthogonality takes a smooth angular variation family with vanishing speed
+    variation; factored-pair uniqueness assumes ContinuousOn on the punctured
+    ball for both forcing maps y ↦ Φ y (gᵢ y) (Wᵢ y); and the nested-ball
+    contraction takes an abstract parameterized Poisson solution operator
+    DirichletSchauderB1 (which encodes smoothness, Δ_δ (sol f b) = f on B₁,
+    and Schauder/subtraction bounds in bnorm b, but does not encode a boundary
+    trace condition sol f b |_{∂B₁} = b or construct an inhabitant in Lean) to
+    produce an interior real-analytic fixed point on B_{1/2}. All n ≥ 1
+    interior Schauder and X_j(D) bounds are proved unconditionally from scratch.
+    (7) Supporting library modules for Theorem 3 and Appendix A take
+    PolarComparisonData and DyadicAnnularAtlas interfaces (with
+    cubic_volume_growth taking v_∞ > 0 as a premise) and omit S³ singular
+    homology and cut-locus geometry.
 
 review:
   status: "agent-reviewed"
@@ -214,85 +202,47 @@ review:
     - "Gemini 4 Carbon"
     - "Claude Opus 5.5"
   notes: >-
-    Multi-model adversarial statement-fidelity, non-vacuity and proof-account
-    self-audit by the listed language-model systems against the manuscript
-    equations and Palomar review checks (not independent external human peer
-    review), paired with build-time AxiomAudit verification of all 114 named
-    theorems, local 6-kernel lake comparator --paranoid replay, and Linux CI
-    sandboxed comparator checks; awaiting independent human specialist review.
+    Verified by build-time sharded axiom audits (3,541 theorems), six-kernel
+    lake comparator --paranoid replay, and independent blind manuscript-vs-Lean
+    audits. No independent human specialist review has taken place yet.
 
 alignment:
-  namespace: "StationaryEnds"
+  namespace: "StationaryEnds.Challenge"
   statements:
-    - source: "Appendix B (STF algebra H): projection absorption, commutativity, and associativity of the 3D STF product"
-      lean: "StationaryEnds.Challenge.stfMul_comm_assoc"
+    - source: "Theorem 1 existence, Proposition 11, Sections 5-6 (exact 4D vacuum realization, Kerr and dipole moment realizations)"
+      lean: "StationaryEnds.Challenge.prescribed_moments_4d_vacuum"
       module: "Challenge"
       status: "proved"
-      note: "Proved in Solution from StationaryEnds.stfMul_stfProj_left, StationaryEnds.stfMul_comm and StationaryEnds.stfMul_assoc (StationaryEnds.STF) via the bridge stf_eq_lib."
-    - source: "Appendix B (STF algebra H, proof of Proposition 18): Hilbert contractivity and truncated l1 graded Banach-algebra inequality"
-      lean: "StationaryEnds.Challenge.l1_norm_gmul_le"
+      note: "Exact undilated moments (Mₙ, Jₙ) via covariant Geroch-Hansen recursion (proved equal to iterative-STF eq. (1.5) at 0 in Theorem1Full4D), exact paper twist sign dα = -V⁻² ⋆ dω, 4D Ricci-flatness with literal matrix inverse, rest-space ADM mass M₀, and 4D vacuum realizations of Kerr (ADM mass m) and zero-mass orthogonal dipole (ADM mass 0) moment lists."
+    - source: "Theorem 1 NUT obstruction (J₀ ≠ 0, Section 6)"
+      lean: "StationaryEnds.Challenge.prescribed_moments_nut_obstruction"
       module: "Challenge"
-      status: "proved (uniform finite truncations)"
-      note: "From StationaryEnds.norm_stfMul_le and StationaryEnds.l1_norm_gmul_le (StationaryEnds.STF) for every truncation N."
-    - source: "Eq. (1.6) and Appendix B: O(3) isometric STF algebra automorphisms and invariance of the factorial moment class"
-      lean: "StationaryEnds.Challenge.rot_stf_equivariance"
+      status: "proved (for constructed ends and general monopole two-forms)"
+      note: "Exact +2J₀ Dirac monopole twist form, outward flux tending to 8πJ₀, and non-existence of any C¹ shift primitive on any exterior region."
+    - source: "Theorem 1 radial-gauge marked classification (Lemma 9, Proposition 11 uniqueness, decaying shift uniqueness, flatness)"
+      lean: "StationaryEnds.Challenge.factorial_class_iff_analytic_radial_solution"
       module: "Challenge"
-      status: "proved"
-      note: "From StationaryEnds.norm_rot, StationaryEnds.rot_stfProj, StationaryEnds.rot_stfMul and StationaryEnds.factorialClass_rot (StationaryEnds.Normalization)."
-    - source: "Appendix B: commutator-free iterated projected Leibniz rule for jets"
-      lean: "StationaryEnds.Challenge.projected_leibniz_iterate"
-      module: "Challenge"
-      status: "proved (abstract form)"
-      note: "From StationaryEnds.projected_leibniz_iterate for an idempotent additive projection absorbing inner projections and a compatible derivation."
-    - source: "Lemma 5: Vandermonde submultiplicativity of quotient-binomial weights (algebra constant 1)"
-      lean: "StationaryEnds.Challenge.qWeight_submul"
+      status: "proved (radial-gauge solutions)"
+      note: "Sharp biconditional characterizing factorial class for analytic radial-gauge solutions, Lemma 9 for every solution, unrestricted analytic uniqueness on B_r without smallness, decaying shift uniqueness up to df, and flatness iff zero moments."
+    - source: "Friedman-Morrey / Müller zum Hagen quasilinear elliptic real-analyticity on R³"
+      lean: "StationaryEnds.Challenge.quasilinear_elliptic_real_analyticity"
       module: "Challenge"
       status: "proved"
-      note: "From StationaryEnds.qWeight_submul (StationaryEnds.QuotientBinomial); finite-sum submultiplicativity is qWeight_sum_submul."
-    - source: "Eq. (3.1): flat Laplacian of s^j P for homogeneous P"
-      lean: "StationaryEnds.Challenge.lap_radial_power_mul"
+      note: "Real-analyticity from scratch for C^∞ solutions of diagonal polynomial quasilinear elliptic systems ε-close (ε < 1) to the Laplacian, with nonlinear Schwarzschild potential witness u = m/(1 - m²|x|²)."
+    - source: "Müller zum Hagen real-analyticity for the literal harmonic-coordinate 3D Einstein-Ernst system and interior Taylor-coefficient factorial bounds"
+      lean: "StationaryEnds.Challenge.smooth_einstein_ernst_moments_factorial"
+      module: "Challenge"
+      status: "proved (C^∞ solutions in harmonic coordinates; interior Taylor jets at 0 ∈ U)"
+      note: "Literal Ricci tensor and hyperboloid constraint in harmonic coordinates imply real-analyticity and Cauchy-estimate factorial bounds for rescaled interior Taylor coefficients of the physical Hansen potentials at 0 ∈ U (not Geroch-Hansen moments at i), with explicit Minkowski (g = gi = I, Y = (0, 0, 1/2)) and non-flat harmonic-coordinate Schwarzschild of mass -m (Ric₀₀ ≠ 0 at (2m, 0, 0)) witnesses."
+    - source: "Theorem 1 origin centering (eq. 1.7), O(3) × {±1} covariance, 4D Ricci pullback, and asymptotic-chart rigidity"
+      lean: "StationaryEnds.Challenge.origin_centering_and_chart_rigidity"
       module: "Challenge"
       status: "proved"
-      note: "From StationaryEnds.lap_radial_power_mul over any commutative R-algebra with three coordinate derivations."
-    - source: "Lemma 5: lift ratios 3/4, 8/15, <= 25/48 (degree >= 4), defect contraction < 1/4, and Neumann sum <= 25/36 < 3/4"
-      lean: "StationaryEnds.Challenge.laplace_lift_ratios"
+      note: "Injectivity and unique origin centering in every rank, O(3) × {±1} covariance preserving STF/factorial/J₀=0/centering, 4D Ricci pullback and signature invariance, and asymptotic-chart rigidity up to Euclidean motion."
+    - source: "Theorem 2 Sections 7-8 machinery (eq. (8.1) geodesic straightening, Lemma 14 removable singularity, 3D interior Schauder, Morrey-Nirenberg nested-ball contraction)"
+      lean: "StationaryEnds.Challenge.completion_straightening_and_nested_ball_analyticity"
       module: "Challenge"
-      status: "proved (scalar ingredients)"
-      note: "From liftRatio_n2, liftRatio_n3, liftRatio_ge4, defect_ratio_lt_quarter and neumann_laplace_bound; Banach operator assembly on analytic germs is prose."
-    - source: "Proposition 18 / Appendix B: (M3) formal-power recurrence with curvature cancellation"
-      lean: "StationaryEnds.Challenge.m3_formal_powers"
-      module: "Challenge"
-      status: "proved (formal algebraic identity)"
-      note: "From StationaryEnds.m3_formal_powers (StationaryEnds.Recurrence), built on m3_identity, c_curvature, c_diag and c_diag_zero."
-    - source: "Proposition 18 / Appendix B, eqs. (B.4)-(B.7): (M4) Ricci-data inversion"
-      lean: "StationaryEnds.Challenge.m4_inversion"
-      module: "Challenge"
-      status: "proved (differential-field identity)"
-      note: "Identical statement to StationaryEnds.m4_inversion (StationaryEnds.Inversion)."
-    - source: "Appendix B: Kerr ray invariant (2 F'^2 - F F'') / F^6 = 4a^2"
-      lean: "StationaryEnds.Challenge.kerr_ray_ricci"
-      module: "Challenge"
-      status: "proved (real scalar identity)"
-      note: "Stated directly with Mathlib's deriv of F(w) = (1 + 4a^2 w^2)^(-1/2); proved in Solution by identifying deriv F and deriv (deriv F) via kerrF_hasDerivAt and kerrFw_hasDerivAt with kerr_ray_ricci. Complexified null-ray continuation is not formalized."
-    - source: "Lemma 15 and Section 9.1: continuous logarithmic-capacity ramp Dirichlet integral log(b/a)/4 + 3, integrated q-length, subcritical 0 <= p < 2 weighted integral bounds, and p = 2 majorant divergence"
-      lean: "StationaryEnds.rampF_dirichlet_integral"
-      module: "StationaryEnds.PhysicalCompleteness"
-      status: "proved (supporting 1D capacity and majorant integrals)"
-      note: "Supporting library theorems (with q_length_integral_le, subcritical_weight_integral_le, borderline_majorant_integral and borderline_majorant_unbounded), not part of the Challenge surface; 3D elliptic integration by parts and geometric curve-length reduction remain in the paper."
-    - source: "Eq. (1.6): rescaling by n! leaves the factorial moment growth class"
-      lean: "StationaryEnds.factorial_rescale_leaves_class"
-      module: "StationaryEnds.Normalization"
-      status: "proved"
-      note: "Library theorem, not part of the Challenge surface."
-    - source: "Section 2 and Lemma 10: pointwise Ernst hyperboloid pullback and factored 3x3 radial matrix algebra"
-      lean: "StationaryEnds.factoredW_quad_eq"
-      module: "StationaryEnds.RadialGauge"
-      status: "proved (pointwise algebraic identities)"
-      note: "Supporting library theorems (with ernst_hyperboloid_metric_pullback, factoredW_mulVec_self and factored_constraint_preserved), not part of the Challenge surface."
-    - source: "Eqs. (1.5), (1.7), and Lemma 9: abstract Hansen zero-Ricci collapse and orthogonal origin centering"
-      lean: "StationaryEnds.unique_origin_centering"
-      module: "StationaryEnds.RadialGauge"
-      status: "proved (abstract linear form)"
-      note: "Supporting library theorems (with hansenSeq_zero_ricci and hansenSeq_neg), not part of the Challenge surface."
+      status: "proved (Sections 7-8 components; nested-ball contraction conditional on abstract Poisson operator DirichletSchauderB1)"
+      note: "Outgoing geodesic straightening with unit speed, Gauss orthogonality, radial gauge and curved witness; Lemma 14 radial gain, distributional Laplacian across puncture, Lipschitz extension and factored-pair uniqueness (explicitly assuming ContinuousOn on the punctured ball for both forcing maps y ↦ Φ y (gᵢ y) (Wᵢ y)); self-contained 3D interior Schauder, X_j(D) D-independent algebra and norm-≤ 1 radial averages, and nested-ball contraction to an interior real-analytic fixed point on B_{1/2} for any abstract parameterized Poisson solution operator DirichletSchauderB1 (without an encoded boundary trace condition), with nonlocal cubic witness."
 
 acknowledgements: "Mathlib community, Lean FRO, and Palomar / Comparator tooling."

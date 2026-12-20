@@ -1,0 +1,428 @@
+module
+
+public import StationaryEnds.FactoredContraction
+
+/-!
+# Lemma 6 for genuinely curved inverse metrics
+
+`EikonalData.Admissible` bounds the inverse metric by `‖h^{ab}‖ ≤ 1` in the weighted `ℓ¹` norm of
+`X₀`. Since the constant coefficient of `h^{aa}` is `1` (normal coordinates at `i`), this bound
+forces `h^{aa} = 1` identically and excludes every non-flat completion. This module replaces it by
+genuine slack around the identity.
+
+* `CurvedEikonalData`: eikonal data whose inverse metric satisfies
+  `‖h^{ab} - δ^{ab}‖ ≤ 1/2` (`hI_close`) with constant term `δ^{ab}` (`hI_const`), together with the
+  low-degree and smallness hypotheses on `Q`, `B`, `Ω` of `EikonalData.Admissible`;
+* `norm_rhs_sub_le`: the eikonal right side is `1/8`-Lipschitz on the ball `‖κ‖ ≤ 1/1000`;
+* **`curved_eikonal_contraction`** (Lemma 6): the eikonal map is a contraction with constant `1/2`
+  on `eikBall`, with a unique fixed point there;
+* `curved_eikonal_pde`: at points where the data come from an analytic completion, the fixed point
+  solves the genuine eikonal equation `|d(e^κ Ω)|²_{e^{2κ} h} = 4 e^κ Ω`;
+* **`curved_eikonal_schwarzschild_witness`**: the isotropic inverse metric
+  `h^{ab} = (1 + s/100) δ^{ab}` (`s = |x|²`; conformally flat with a non-constant factor, of the
+  isotropic Schwarzschild type `Φ(x) δ`, not the literal Schwarzschild completion) is not constant
+  (`h^{00} ≠ 1`, `h^{00}(x) = 1 + |x|²/100`), violates the flat bound `‖h^{00}‖ ≤ 1`, satisfies the
+  curved admissibility conditions, and the contraction applies to it.
+-/
+
+@[expose] public section
+
+namespace StationaryEnds
+
+open XSpace
+
+section CurvedEikonal
+
+/-- The Kronecker delta `δ^{ab}` in `X₀`. -/
+noncomputable def deltaX (a b : Fin 3) : XSpace 0 := if a = b then 1 else 0
+
+theorem norm_deltaX_le (a b : Fin 3) : ‖deltaX a b‖ ≤ 1 := by
+  unfold deltaX
+  split_ifs <;> simp
+
+/-- **Eikonal data with a curved inverse metric.** The inverse metric is only required to lie
+within `1/2` of the identity in `X₀` and to equal `δ^{ab}` at the origin; the remaining
+hypotheses are those of `EikonalData.Admissible`. -/
+structure CurvedEikonalData extends EikonalData where
+  lowQ : LowDeg 2 (1 - Q)
+  lowB : ∀ a, LowDeg 2 (B a)
+  lowΩ : LowDeg 2 Ω
+  smallQ : ‖1 - Q‖ ≤ 1 / 10000
+  smallB : ∀ a, ‖B a‖ ≤ 1 / 10000
+  boundΩ : ‖Ω‖ ≤ 2
+  /-- Genuine slack of the inverse metric around the identity. -/
+  hI_close : ∀ a b, ‖hI a b - deltaX a b‖ ≤ 1 / 2
+  /-- The inverse metric is `δ^{ab}` at the origin. -/
+  hI_const : ∀ a b, coeff (hI a b) 0 = if a = b then 1 else 0
+
+namespace CurvedEikonalData
+
+variable (D : CurvedEikonalData)
+
+theorem norm_hI_le (a b : Fin 3) : ‖D.hI a b‖ ≤ 3 / 2 := by
+  have h := norm_add_le (D.hI a b - deltaX a b) (deltaX a b)
+  rw [sub_add_cancel] at h
+  linarith [D.hI_close a b, norm_deltaX_le a b]
+
+theorem norm_hTerm_sub_le {κ₁ κ₂ : XSpace 1} (h₁ : ‖κ₁‖ ≤ 1 / 1000) (h₂ : ‖κ₂‖ ≤ 1 / 1000) :
+    ‖D.hTerm κ₁ - D.hTerm κ₂‖ ≤ 243 / 1000 * ‖κ₁ - κ₂‖ := by
+  have e : D.hTerm κ₁ - D.hTerm κ₂ = ∑ a : Fin 3, ∑ b : Fin 3,
+      D.hI a b * (dX a κ₁ * dX b κ₁ - dX a κ₂ * dX b κ₂) := by
+    simp only [EikonalData.hTerm, mul_sub, Finset.sum_sub_distrib]
+  rw [e]
+  have hab : ∀ a b : Fin 3, ‖D.hI a b * (dX a κ₁ * dX b κ₁ - dX a κ₂ * dX b κ₂)‖ ≤
+      27 / 1000 * ‖κ₁ - κ₂‖ := fun a b => by
+    have hp := norm_mul_sub_mul_le (dX a κ₁) (dX b κ₁) (dX a κ₂) (dX b κ₂)
+    rw [← map_sub, ← map_sub] at hp
+    have ha1 := norm_dX_le a κ₁
+    have hb2 := norm_dX_le b κ₂
+    have hd1 := norm_dX_le b (κ₁ - κ₂)
+    have hd2 := norm_dX_le a (κ₁ - κ₂)
+    have hp' : ‖dX a κ₁ * dX b κ₁ - dX a κ₂ * dX b κ₂‖ ≤ 18 / 1000 * ‖κ₁ - κ₂‖ := by
+      refine hp.trans ?_
+      have hn := norm_nonneg (κ₁ - κ₂)
+      nlinarith [norm_nonneg (dX a κ₁), norm_nonneg (dX b κ₂), norm_nonneg (dX b (κ₁ - κ₂)),
+        norm_nonneg (dX a (κ₁ - κ₂)), mul_le_mul ha1 hd1 (norm_nonneg _) (by positivity),
+        mul_le_mul hd2 hb2 (norm_nonneg _) (by positivity)]
+    refine (norm_mul_le _ _).trans ?_
+    nlinarith [D.norm_hI_le a b, norm_nonneg (D.hI a b), norm_nonneg (κ₁ - κ₂),
+      norm_nonneg (dX a κ₁ * dX b κ₁ - dX a κ₂ * dX b κ₂)]
+  refine (norm_sum_le _ _).trans ?_
+  calc ∑ a : Fin 3, ‖∑ b : Fin 3, D.hI a b * (dX a κ₁ * dX b κ₁ - dX a κ₂ * dX b κ₂)‖
+      ≤ ∑ _a : Fin 3, ∑ _b : Fin 3, 27 / 1000 * ‖κ₁ - κ₂‖ :=
+        Finset.sum_le_sum fun a _ => (norm_sum_le _ _).trans (Finset.sum_le_sum fun b _ => hab a b)
+    _ = 243 / 1000 * ‖κ₁ - κ₂‖ := by simp; ring
+
+theorem norm_bTerm_sub_le (κ₁ κ₂ : XSpace 1) :
+    ‖D.bTerm κ₁ - D.bTerm κ₂‖ ≤ 9 / 10000 * ‖κ₁ - κ₂‖ := by
+  have e : D.bTerm κ₁ - D.bTerm κ₂ = ∑ a : Fin 3, D.B a * dX a (κ₁ - κ₂) := by
+    simp only [EikonalData.bTerm, map_sub, mul_sub, Finset.sum_sub_distrib]
+  rw [e]
+  refine (norm_sum_le _ _).trans ?_
+  have hb : ∀ a : Fin 3, ‖D.B a * dX a (κ₁ - κ₂)‖ ≤ 3 / 10000 * ‖κ₁ - κ₂‖ := fun a =>
+    (norm_mul_le _ _).trans (by
+      nlinarith [D.smallB a, norm_dX_le a (κ₁ - κ₂), norm_nonneg (D.B a),
+        norm_nonneg (dX a (κ₁ - κ₂)), norm_nonneg (κ₁ - κ₂)])
+  calc ∑ a : Fin 3, ‖D.B a * dX a (κ₁ - κ₂)‖ ≤ ∑ _a : Fin 3, 3 / 10000 * ‖κ₁ - κ₂‖ :=
+        Finset.sum_le_sum fun a _ => hb a
+    _ = 9 / 10000 * ‖κ₁ - κ₂‖ := by simp; ring
+
+/-- **Lipschitz bound of the eikonal right side** for curved data, on `‖κ‖ ≤ 1/1000`. -/
+theorem norm_rhs_sub_le {κ₁ κ₂ : XSpace 1} (h₁ : ‖κ₁‖ ≤ 1 / 1000) (h₂ : ‖κ₂‖ ≤ 1 / 1000) :
+    ‖D.rhs κ₁ - D.rhs κ₂‖ ≤ 125 / 1000 * ‖κ₁ - κ₂‖ := by
+  rw [EikonalData.rhs_sub]
+  have hB := D.norm_bTerm_sub_le κ₁ κ₂
+  have hH := D.norm_hTerm_sub_le h₁ h₂
+  have hE : ‖inc0 ((expX κ₁ - 1 - κ₁) - (expX κ₂ - 1 - κ₂))‖ ≤ 2 / 1000 * ‖κ₁ - κ₂‖ := by
+    refine (norm_incl_le _ _).trans ((norm_expX_sub_id_sub_le h₁ h₂).trans ?_)
+    exact mul_le_mul_of_nonneg_right (real_exp_sub_one_le_two_mul (by norm_num) (by norm_num))
+      (norm_nonneg _) |>.trans_eq (by ring)
+  have hΩ : ‖(1 / 4 : ℝ) • (inc0 D.Ω * (D.hTerm κ₁ - D.hTerm κ₂))‖ ≤
+      1215 / 10000 * ‖κ₁ - κ₂‖ := by
+    rw [norm_smul]
+    have h1 : ‖inc0 D.Ω‖ ≤ 2 := (norm_incl_le _ _).trans D.boundΩ
+    have h2 := norm_mul_le (inc0 D.Ω) (D.hTerm κ₁ - D.hTerm κ₂)
+    have hn := norm_nonneg (κ₁ - κ₂)
+    rw [Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
+    nlinarith [mul_le_mul h1 hH (norm_nonneg _) (by norm_num), norm_nonneg (inc0 D.Ω),
+      norm_nonneg (D.hTerm κ₁ - D.hTerm κ₂)]
+  calc ‖-(D.bTerm κ₁ - D.bTerm κ₂) + inc0 ((expX κ₁ - 1 - κ₁) - (expX κ₂ - 1 - κ₂)) -
+        (1 / 4 : ℝ) • (inc0 D.Ω * (D.hTerm κ₁ - D.hTerm κ₂))‖
+      ≤ ‖D.bTerm κ₁ - D.bTerm κ₂‖ + ‖inc0 ((expX κ₁ - 1 - κ₁) - (expX κ₂ - 1 - κ₂))‖ +
+          ‖(1 / 4 : ℝ) • (inc0 D.Ω * (D.hTerm κ₁ - D.hTerm κ₂))‖ := by
+        refine (norm_sub_le _ _).trans (add_le_add ((norm_add_le _ _).trans ?_) le_rfl)
+        rw [norm_neg]
+    _ ≤ 125 / 1000 * ‖κ₁ - κ₂‖ := by nlinarith [norm_nonneg (κ₁ - κ₂)]
+
+theorem norm_rhs_le {κ : XSpace 1} (hκ : ‖κ‖ ≤ 1 / 1000) :
+    ‖D.rhs κ‖ ≤ 1 / 10000 + 125 / 1000 * ‖κ‖ := by
+  have h := D.norm_rhs_sub_le hκ (by simp : ‖(0 : XSpace 1)‖ ≤ 1 / 1000)
+  rw [EikonalData.rhs_zero, sub_zero] at h
+  calc ‖D.rhs κ‖ = ‖(D.rhs κ - (1 - D.Q)) + (1 - D.Q)‖ := by rw [sub_add_cancel]
+    _ ≤ ‖D.rhs κ - (1 - D.Q)‖ + ‖1 - D.Q‖ := norm_add_le _ _
+    _ ≤ 1 / 10000 + 125 / 1000 * ‖κ‖ := by linarith [D.smallQ]
+
+/-- On zero-constant series the right side vanishes in degrees `0` and `1`. -/
+theorem lowDeg_rhs {κ : XSpace 1} (hκ : coeff κ 0 = 0) : LowDeg 2 (D.rhs κ) := by
+  have hb : LowDeg 2 (D.bTerm κ) := lowDeg_sum _ fun a _ => by
+    simpa using (D.lowB a).mul (fun m hm => absurd hm (Nat.not_lt_zero _) : LowDeg 0 (dX a κ))
+  have he : LowDeg 2 (inc0 (expX κ - 1 - κ)) := (lowDeg_expX_sub_one_sub hκ).incl _
+  have hh : LowDeg 2 (inc0 D.Ω * D.hTerm κ) := by
+    simpa using (D.lowΩ.incl (Nat.zero_le 1)).mul
+      (fun m hm => absurd hm (Nat.not_lt_zero _) : LowDeg 0 (D.hTerm κ))
+  exact ((D.lowQ.sub hb).add he).sub (hh.smul _)
+
+/-- The eikonal map sends `eikBall` into itself. -/
+theorem mapsTo_eikMap {v : Fin 3 → ℝ} (hv : ∑ a : Fin 3, |v a| ≤ 1 / 8000) :
+    Set.MapsTo (D.eikMap v) eikBall eikBall := by
+  intro κ hκ
+  refine ⟨EikonalData.coeff_eikMap_zero (D := D.toEikonalData) v κ, ?_⟩
+  have h1 := norm_linX_le v
+  have h2 := norm_eulerMinusOneInv_apply_le (D.rhs κ)
+  have h3 := D.norm_rhs_le hκ.2
+  calc ‖D.eikMap v κ‖ ≤ ‖linX v‖ + ‖eulerMinusOneInv (D.rhs κ)‖ := norm_add_le _ _
+    _ ≤ 1 / 1000 := by nlinarith [hκ.2, norm_nonneg κ]
+
+theorem norm_eikMap_sub_le (v : Fin 3 → ℝ) {κ₁ κ₂ : XSpace 1} (h₁ : κ₁ ∈ eikBall)
+    (h₂ : κ₂ ∈ eikBall) : ‖D.eikMap v κ₁ - D.eikMap v κ₂‖ ≤ 1 / 2 * ‖κ₁ - κ₂‖ := by
+  have e : D.eikMap v κ₁ - D.eikMap v κ₂ = eulerMinusOneInv (D.rhs κ₁ - D.rhs κ₂) := by
+    rw [EikonalData.eikMap, EikonalData.eikMap, map_sub]; abel
+  rw [e]
+  refine (norm_eulerMinusOneInv_apply_le _).trans ?_
+  nlinarith [D.norm_rhs_sub_le h₁.2 h₂.2, norm_nonneg (κ₁ - κ₂)]
+
+theorem eikMap_contracting {v : Fin 3 → ℝ} (hv : ∑ a : Fin 3, |v a| ≤ 1 / 8000) :
+    ContractingWith (1 / 2) ((D.mapsTo_eikMap hv).restrict (D.eikMap v) eikBall eikBall) := by
+  refine ⟨by norm_num, LipschitzWith.of_dist_le_mul fun κ₁ κ₂ => ?_⟩
+  rw [Subtype.dist_eq, Subtype.dist_eq, dist_eq_norm, dist_eq_norm]
+  simpa using D.norm_eikMap_sub_le v κ₁.2 κ₂.2
+
+end CurvedEikonalData
+
+/-- **Lemma 6 for curved data.** For every curved eikonal datum and every prescribed differential
+`v` with `Σ |vₐ| ≤ 1/8000`, the eikonal map `κ ↦ Σ vₐ xₐ + (E - 1)⁻¹ rhs(κ)` is a contraction with
+constant `1/2` on the closed ball `eikBall` of zero-constant series of radius `1/1000` in `X₁`,
+and it has exactly one fixed point there. -/
+theorem curved_eikonal_contraction (D : CurvedEikonalData) {v : Fin 3 → ℝ}
+    (hv : ∑ a : Fin 3, |v a| ≤ 1 / 8000) :
+    ContractingWith (1 / 2) ((D.mapsTo_eikMap hv).restrict (D.eikMap v) eikBall eikBall) ∧
+      ∃! κ, κ ∈ eikBall ∧ D.eikMap v κ = κ := by
+  refine ⟨D.eikMap_contracting hv, ?_⟩
+  have : CompleteSpace eikBall := isClosed_eikBall.isComplete.completeSpace_coe
+  have : Nonempty eikBall := ⟨⟨0, zero_mem_eikBall⟩⟩
+  have hc := D.eikMap_contracting hv
+  set κ := ContractingWith.fixedPoint _ hc
+  have hfix : D.eikMap v κ.1 = κ.1 :=
+    congrArg Subtype.val (ContractingWith.fixedPoint_isFixedPt hc)
+  refine ⟨κ.1, ⟨κ.2, hfix⟩, fun κ' hκ' => ?_⟩
+  have h := D.norm_eikMap_sub_le v hκ'.1 κ.2
+  rw [hκ'.2, hfix] at h
+  have : ‖κ' - κ.1‖ = 0 := le_antisymm (by nlinarith [norm_nonneg (κ' - κ.1)]) (norm_nonneg _)
+  exact sub_eq_zero.mp (norm_eq_zero.mp this)
+
+/-! ### The eikonal equation for curved data -/
+
+namespace CurvedEikonalData
+
+variable {D : CurvedEikonalData} {v : Fin 3 → ℝ} {κ : XSpace 1}
+
+/-- **Formal eikonal equation** `(E - 1) κ = rhs(κ)` in `X₀`. -/
+theorem eulerX_sub_eq_rhs (hκ : κ ∈ eikBall) (hfix : D.eikMap v κ = κ) :
+    eulerX 0 κ - inc0 κ = D.rhs κ := by
+  have hlow := D.lowDeg_rhs hκ.1
+  refine XSpace.ext fun m => ?_
+  rw [coeff_sub, coeff_eulerX, coeff_incl]
+  by_cases hm : 2 ≤ qDeg m
+  · have h := eulerMinusOneInv_solves (D.rhs κ) hlow m
+    rw [EikonalData.coeff_fixed (D := D.toEikonalData) hfix m, coeff_linX_of_ne v (by omega),
+      zero_add]
+    linear_combination h
+  · rw [hlow m (by omega)]
+    rcases Nat.lt_or_ge (qDeg m) 1 with h0 | h1
+    · rw [(qDeg_eq_zero_iff m).mp (by omega), hκ.1]; ring
+    · have : qDeg m = 1 := by omega
+      rw [this]; push_cast; ring
+
+/-- The eikonal equation as an identity of real-analytic functions on the open quarter-cube. -/
+theorem eikonal_functional (hκ : κ ∈ eikBall) (hfix : D.eikMap v κ = κ)
+    {x : Fin 3 → ℝ} (hx : ∀ i, |x i| < 1 / 4) :
+    ∑ a : Fin 3, x a * pdiff (evalX κ) x a - evalX κ x =
+      (1 - evalX D.Q x) - ∑ a : Fin 3, evalX (D.B a) x * pdiff (evalX κ) x a +
+        (Real.exp (evalX κ x) - 1 - evalX κ x) -
+          1 / 4 * (evalX D.Ω x * ∑ a : Fin 3, ∑ b : Fin 3,
+            evalX (D.hI a b) x * (pdiff (evalX κ) x a * pdiff (evalX κ) x b)) := by
+  have hb := inBox_of_open hx
+  have h := congrArg (fun f => evalX f x) (eulerX_sub_eq_rhs hκ hfix)
+  simp only [pdiff_evalX κ hx]
+  rw [evalX_sub _ _ hb, evalX_eulerX _ hb, evalX_incl] at h
+  rw [h, EikonalData.rhs, EikonalData.bTerm, EikonalData.hTerm]
+  simp only [evalX_sub _ _ hb, evalX_add _ _ hb, evalX_smul _ _ hb, evalX_mul _ _ hb,
+    evalX_incl, evalX_one, evalX_expX _ hb, evalX_sum _ _ hb]
+
+end CurvedEikonalData
+
+/-- **Lemma 6, the genuine eikonal PDE for curved data.** If at `x` the data come from an analytic
+completion (`4 Ω Q = |dΩ|²_h`, `½ h^{ab} ∂_b Ω = xₐ + Bₐ`, `h` symmetric), then the fixed point
+solves `|d(e^κ Ω)|²_{e^{2κ} h} = 4 e^κ Ω` at `x`. -/
+theorem curved_eikonal_pde {D : CurvedEikonalData} {v : Fin 3 → ℝ} {κ : XSpace 1}
+    (hκ : κ ∈ eikBall) (hfix : D.eikMap v κ = κ) {x : Fin 3 → ℝ} (hx : ∀ i, |x i| < 1 / 4)
+    (hQ : 4 * evalX D.Ω x * evalX D.Q x = ∑ a : Fin 3, ∑ b : Fin 3,
+      evalX (D.hI a b) x * (pdiff (evalX D.Ω) x a * pdiff (evalX D.Ω) x b))
+    (hB : ∀ a : Fin 3, 1 / 2 * ∑ b : Fin 3, evalX (D.hI a b) x * pdiff (evalX D.Ω) x b =
+      x a + evalX (D.B a) x)
+    (hsym : ∀ a b : Fin 3, evalX (D.hI a b) x = evalX (D.hI b a) x) :
+    ∑ a : Fin 3, ∑ b : Fin 3, (Real.exp (-(2 * evalX κ x)) * evalX (D.hI a b) x) *
+        (pdiff (fun y => Real.exp (evalX κ y) * evalX D.Ω y) x a *
+          pdiff (fun y => Real.exp (evalX κ y) * evalX D.Ω y) x b) =
+      4 * (Real.exp (evalX κ x) * evalX D.Ω x) := by
+  have hb := inBox_of_open hx
+  have hE := CurvedEikonalData.eikonal_functional hκ hfix hx
+  have hd : ∀ a : Fin 3, pdiff (fun y => Real.exp (evalX κ y) * evalX D.Ω y) x a =
+      Real.exp (evalX κ x) * (pdiff (evalX κ) x a * evalX D.Ω x + pdiff (evalX D.Ω) x a) := by
+    intro a
+    have h1 := (hasDerivAt_evalX (p := 0) κ hb a (hx a)).exp
+    have h2 := hasDerivAt_evalX (p := 0) D.Ω hb a (hx a)
+    have h3 : HasDerivAt (fun t => Real.exp (evalX κ (Function.update x a t)) *
+        evalX D.Ω (Function.update x a t)) _ (x a) := h1.mul h2
+    simp only [Function.update_eq_self] at h3
+    rw [pdiff, h3.deriv, pdiff_evalX κ hx, pdiff_evalX D.Ω hx]
+    ring
+  simp only [hd]
+  set E := Real.exp (evalX κ x) with hEdef
+  set F := Real.exp (-(2 * evalX κ x)) with hFdef
+  have hFE : F * E * E = 1 := by
+    rw [hEdef, hFdef, ← Real.exp_add, ← Real.exp_add,
+      show -(2 * evalX κ x) + evalX κ x + evalX κ x = 0 by ring, Real.exp_zero]
+  set k := evalX κ x
+  set W := evalX D.Ω x
+  set q := evalX D.Q x
+  set dk := fun a => pdiff (evalX κ) x a with hdk
+  set dW := fun a => pdiff (evalX D.Ω) x a with hdW
+  set h := fun a b => evalX (D.hI a b) x with hh
+  set B := fun a => evalX (D.B a) x with hBdef
+  change ∑ a : Fin 3, ∑ b : Fin 3, F * h a b * (E * (dk a * W + dW a) * (E * (dk b * W + dW b))) =
+    4 * (E * W)
+  change ∑ a : Fin 3, x a * dk a - k = (1 - q) - ∑ a : Fin 3, B a * dk a + (E - 1 - k) -
+    1 / 4 * (W * ∑ a : Fin 3, ∑ b : Fin 3, h a b * (dk a * dk b)) at hE
+  change 4 * W * q = ∑ a : Fin 3, ∑ b : Fin 3, h a b * (dW a * dW b) at hQ
+  change ∀ a, 1 / 2 * ∑ b : Fin 3, h a b * dW b = x a + B a at hB
+  change ∀ a b, h a b = h b a at hsym
+  have hB0 := hB 0
+  have hB1 := hB 1
+  have hB2 := hB 2
+  have s01 := hsym 0 1
+  have s02 := hsym 0 2
+  have s12 := hsym 1 2
+  simp only [Fin.sum_univ_three] at hE hQ hB0 hB1 hB2 ⊢
+  rw [← s01, ← s02, ← s12] at *
+  linear_combination
+    ((h 0 0 * (dk 0 * W + dW 0) * (dk 0 * W + dW 0) + h 0 1 * (dk 0 * W + dW 0) * (dk 1 * W + dW 1) +
+      h 0 2 * (dk 0 * W + dW 0) * (dk 2 * W + dW 2) + h 0 1 * (dk 1 * W + dW 1) * (dk 0 * W + dW 0) +
+      h 1 1 * (dk 1 * W + dW 1) * (dk 1 * W + dW 1) + h 1 2 * (dk 1 * W + dW 1) * (dk 2 * W + dW 2) +
+      h 0 2 * (dk 2 * W + dW 2) * (dk 0 * W + dW 0) + h 1 2 * (dk 2 * W + dW 2) * (dk 1 * W + dW 1) +
+      h 2 2 * (dk 2 * W + dW 2) * (dk 2 * W + dW 2))) * hFE - hQ +
+    (4 * W * dk 0) * hB0 + (4 * W * dk 1) * hB1 + (4 * W * dk 2) * hB2 + (4 * W) * hE
+
+/-! ### A non-flat witness -/
+
+theorem coeff_one_xspace {p : ℕ} (m : QIdx) : coeff (1 : XSpace p) m = if m = 0 then 1 else 0 := by
+  rw [one_def, coeff_single]
+
+theorem sIdx_ne_zero : ((0 : Fin 3 → ℕ), 1) ≠ (0 : QIdx) := by
+  intro h
+  have := congrArg Prod.snd h
+  simp at this
+
+theorem norm_sElem_zero_le : ‖sElem 0‖ ≤ 3 / 2 := by
+  rw [sElem, norm_single, abs_one, one_mul]
+  have h := norm_sElem_one
+  rw [sElem, norm_single, abs_one, one_mul] at h
+  rw [← h]
+  exact idxWeight_mono (Nat.zero_le 1) _
+
+theorem evalX_sElem_zero (x : Fin 3 → ℝ) : evalX (sElem 0) x = radS x := by
+  rw [sElem, evalX_single, one_mul]
+  simp [mono]
+
+/-- The isotropic curved inverse metric `h^{ab} = (1 + s/100) δ^{ab}`. -/
+noncomputable def curvedHI (a b : Fin 3) : XSpace 0 :=
+  if a = b then 1 + (1 / 100 : ℝ) • sElem 0 else 0
+
+/-- **Curved eikonal data**: `Q = 1`, `B = 0`, `Ω = s`, `h^{ab} = (1 + s/100) δ^{ab}`. -/
+noncomputable def curvedEikonal : CurvedEikonalData where
+  Q := 1
+  B := fun _ => 0
+  Ω := sElem 1
+  hI := curvedHI
+  lowQ := by simpa using lowDeg_zero (p := 0) 2
+  lowB := fun _ => lowDeg_zero 2
+  lowΩ := fun m hm => by
+    simp only [sElem, coeff_single]
+    split_ifs with h
+    · subst h; simp [qDeg] at hm
+    · rfl
+  smallQ := by simp
+  smallB := fun _ => by simp
+  boundΩ := by rw [norm_sElem_one]; norm_num
+  hI_close := fun a b => by
+    unfold curvedHI deltaX
+    split_ifs
+    · rw [add_sub_cancel_left, norm_smul, Real.norm_eq_abs]
+      have := norm_sElem_zero_le
+      rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 100)]
+      nlinarith [norm_nonneg (sElem 0)]
+    · simp
+  hI_const := fun a b => by
+    unfold curvedHI
+    split_ifs
+    · rw [coeff_add, coeff_one_xspace, coeff_smul, sElem, coeff_single]
+      simp [Ne.symm sIdx_ne_zero]
+    · simp
+
+theorem curvedHI_ne_one : curvedHI 0 0 ≠ 1 := by
+  intro h
+  have := congrArg (fun f : XSpace 0 => coeff f ((0 : Fin 3 → ℕ), 1)) h
+  simp only [curvedHI, ↓reduceIte, coeff_add, coeff_one_xspace, coeff_smul, sElem,
+    coeff_single_self, sIdx_ne_zero] at this
+  norm_num at this
+
+theorem evalX_curvedHI {x : Fin 3 → ℝ} (hx : InBox x) :
+    evalX (curvedHI 0 0) x = 1 + radS x / 100 := by
+  simp only [curvedHI, ↓reduceIte]
+  rw [evalX_add _ _ hx, evalX_one, evalX_smul _ _ hx, evalX_sElem_zero]
+  ring
+
+/-- **Non-vacuity: a genuinely curved eikonal datum.** The isotropic inverse metric
+`h^{ab} = (1 + s/100) δ^{ab}` (of the isotropic Schwarzschild type `Φ(x) δ`) is not constant: `h^{00} ≠ 1` in `X₀` and
+`h^{00}(x) = 1 + |x|²/100` on the closed quarter-cube (so `h^{00}(x) ≠ 1` for `x ≠ 0`). It
+satisfies the curved admissibility conditions, while it violates the flat bound
+`‖h^{00}‖ ≤ 1`; Lemma 6 applies to it for every small differential `v`. -/
+theorem curved_eikonal_schwarzschild_witness :
+    curvedEikonal.hI 0 0 ≠ 1 ∧ 1 < ‖curvedEikonal.hI 0 0‖ ∧
+      (∀ x : Fin 3 → ℝ, InBox x → evalX (curvedEikonal.hI 0 0) x = 1 + radS x / 100) ∧
+      (∀ x : Fin 3 → ℝ, InBox x → x ≠ 0 → evalX (curvedEikonal.hI 0 0) x ≠ 1) ∧
+      ∀ v : Fin 3 → ℝ, ∑ a : Fin 3, |v a| ≤ 1 / 8000 →
+        ∃! κ, κ ∈ eikBall ∧ curvedEikonal.eikMap v κ = κ := by
+  refine ⟨curvedHI_ne_one, ?_, fun x hx => evalX_curvedHI hx, fun x hx hx0 => ?_,
+    fun v hv => (curved_eikonal_contraction curvedEikonal hv).2⟩
+  · -- the coefficient at the constant monomial and at `s` both contribute to the norm
+    have h1 : (1 : ℝ) + 1 / 100 * idxWeight 0 ((0 : Fin 3 → ℕ), 1) ≤ ‖curvedHI 0 0‖ := by
+      have e : curvedHI 0 0 = single 0 0 1 + single 0 ((0 : Fin 3 → ℕ), 1) (1 / 100) := by
+        simp only [curvedHI, ↓reduceIte, one_def, sElem]
+        congr 1
+        refine XSpace.ext fun m => ?_
+        simp only [coeff_smul, coeff_single]
+        split_ifs <;> ring
+      rw [e, norm_eq_tsum]
+      have hs := summable_coeff (single 0 0 1 + single 0 ((0 : Fin 3 → ℕ), 1) (1 / 100))
+      have hsub := hs.sum_le_tsum ({0, ((0 : Fin 3 → ℕ), 1)} : Finset QIdx)
+        (fun m _ => mul_nonneg (abs_nonneg _) (idxWeight_pos 0 m).le)
+      rw [Finset.sum_pair (Ne.symm sIdx_ne_zero)] at hsub
+      have t0 : |coeff (single 0 0 1 + single 0 ((0 : Fin 3 → ℕ), 1) (1 / 100)) 0| *
+          idxWeight 0 0 = 1 := by
+        simp [coeff_single, Ne.symm sIdx_ne_zero, idxWeight_zero]
+      have t1 : |coeff (single 0 0 1 + single 0 ((0 : Fin 3 → ℕ), 1) (1 / 100))
+          ((0 : Fin 3 → ℕ), 1)| * idxWeight 0 ((0 : Fin 3 → ℕ), 1) =
+            1 / 100 * idxWeight 0 ((0 : Fin 3 → ℕ), 1) := by
+        simp [coeff_single]
+      rw [t0, t1] at hsub
+      exact hsub
+    have h2 : 0 < idxWeight 0 ((0 : Fin 3 → ℕ), 1) := idxWeight_pos 0 _
+    show 1 < ‖curvedHI 0 0‖
+    nlinarith
+  · rw [show curvedEikonal.hI 0 0 = curvedHI 0 0 from rfl, evalX_curvedHI hx]
+    have hr : 0 < radS x := by
+      rw [radS_eq_sum]
+      obtain ⟨i, hi⟩ := Function.ne_iff.mp hx0
+      have hi' : x i ≠ 0 := hi
+      have : 0 < x i ^ 2 := by positivity
+      have h0 : ∀ j, 0 ≤ x j ^ 2 := fun j => sq_nonneg _
+      calc 0 < x i ^ 2 := this
+        _ ≤ ∑ j : Fin 3, x j ^ 2 :=
+          Finset.single_le_sum (fun j _ => h0 j) (Finset.mem_univ i)
+    intro h
+    linarith
+
+end CurvedEikonal
+
+end StationaryEnds

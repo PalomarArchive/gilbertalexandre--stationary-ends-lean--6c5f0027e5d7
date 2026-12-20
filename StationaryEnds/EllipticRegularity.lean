@@ -1,0 +1,21 @@
+module
+
+public import StationaryEnds.EllipticRegularity.CauchyEstimates
+public import StationaryEnds.EllipticRegularity.Caccioppoli
+public import StationaryEnds.EllipticRegularity.Sobolev
+public import StationaryEnds.EllipticRegularity.Bootstrap
+public import StationaryEnds.EllipticRegularity.FriedmanRecursion
+public import StationaryEnds.EllipticRegularity.Analyticity
+public import StationaryEnds.EllipticRegularity.StationaryConverse
+public import StationaryEnds.EllipticRegularity.Leibniz
+public import StationaryEnds.EllipticRegularity.ScaledSobolev
+public import StationaryEnds.EllipticRegularity.Majorants
+public import StationaryEnds.EllipticRegularity.Controlled
+public import StationaryEnds.EllipticRegularity.QuasilinearAnalyticity
+public import StationaryEnds.EllipticRegularity.EinsteinErnstAnalyticity
+
+/-!
+# Elliptic regularity and real-analyticity
+
+Aggregator for the `StationaryEnds.EllipticRegularity` subtree.
+-/
