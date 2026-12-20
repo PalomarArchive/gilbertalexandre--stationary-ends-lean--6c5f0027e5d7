@@ -53,6 +53,8 @@ namespace StationaryEnds.Challenge
 open Finset Filter Topology Set
 open scoped Matrix ENNReal
 
+set_option maxSynthPendingDepth 3
+
 /-! ## Symmetric trace-free tensors and the factorial class -/
 
 /-- Real covariant rank-`n` tensors on `ℝ³` (`Fin n → Fin 3`) with the Frobenius `L²` norm. -/
@@ -599,7 +601,6 @@ theorem origin_centering_and_chart_rigidity :
 
 /-! ## The completion machinery: straightening, Lemma 14, Schauder and nested balls -/
 
-set_option maxSynthPendingDepth 3 in
 /-- **Asymptotically flat Levi-Civita data** on `|y| ≥ ρ₀ > 0`: `γ` is symmetric, and on `|y| ≥ ρ₀`
 differentiable with `|γ(y)(u, v) - ⟨u, v⟩| ≤ Cγ |y|^{-3/2} |u| |v|`; `Γ` is its Levi-Civita
 connection (Koszul: `γ(Γ(u, v), w) = ½ (∂_u γ(w, v) + ∂_v γ(w, u) - ∂_w γ(u, v))`), differentiable
