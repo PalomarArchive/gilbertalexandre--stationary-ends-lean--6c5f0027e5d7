@@ -550,17 +550,19 @@ theorem norm_cproj_le (i : Fin 3) : ‖cproj i‖ ≤ 1 := by
 
 /-- **Differentiation under the radial average**: `D (E + c)⁻¹ w = Σᵢ (E + c + 1)⁻¹ (∂ᵢ w) eᵢ*`
 on the unit ball. -/
-theorem hasFDerivAt_radAvg {w : R3 → ℝ} (hw : ContDiffOn ℝ (⊤ : ℕ∞) w (ball 0 1)) {c : ℕ}
+theorem hasFDerivAt_radAvg_one {w : R3 → ℝ} (hw : ContDiffOn ℝ 1 w (ball 0 1)) {c : ℕ}
     (hc : 1 ≤ c) {x : R3} (hx : x ∈ ball (0 : R3) 1) :
     HasFDerivAt (radAvg c w) (∑ i, radAvg (c + 1) (dd i w) x • cproj i) x := by
   have hB : IsOpen (ball (0 : R3) 1) := isOpen_ball
+  have hdd (i : Fin 3) : ContinuousOn (dd i w) (ball (0 : R3) 1) :=
+    ((hw.fderiv_of_isOpen hB (m := 0) (by simp)).clm_apply contDiffOn_const).continuousOn
   obtain ⟨ρ, hxρ, hρ1⟩ := exists_between (mem_ball_zero_iff.1 hx)
   have hKB : closedBall (0 : R3) ρ ⊆ ball 0 1 := closedBall_subset_ball hρ1
   have hρ0 : 0 ≤ ρ := (norm_nonneg x).trans hxρ.le
   -- bounds on the coordinate derivatives on the compact ball
   have hbd : ∀ i : Fin 3, ∃ M, ∀ y ∈ closedBall (0 : R3) ρ, ‖dd i w y‖ ≤ M := fun i =>
     (isCompact_closedBall 0 ρ).exists_bound_of_continuousOn
-      ((contDiffOn_dd hB hw i).continuousOn.mono hKB)
+      ((hdd i).mono hKB)
   choose M hM using hbd
   have hmapsI : ∀ z ∈ ball (0 : R3) ρ, ∀ t ∈ Set.uIcc (0 : ℝ) 1, t • z ∈ ball (0 : R3) 1 := by
     intro z hz t ht
@@ -584,7 +586,7 @@ theorem hasFDerivAt_radAvg {w : R3 → ℝ} (hw : ContDiffOn ℝ (⊤ : ℕ∞) 
     rw [hF']
     have hint : ∀ i : Fin 3, IntervalIntegrable
         (fun t : ℝ => (t ^ c * dd i w (t • x)) • cproj i) volume 0 1 :=
-      fun i => ((hcont x hxB _ (contDiffOn_dd hB hw i).continuousOn c).smul
+      fun i => ((hcont x hxB _ (hdd i) c).smul
         continuousOn_const).intervalIntegrable
     rw [intervalIntegral.integral_finsetSum fun i _ => hint i]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -596,7 +598,7 @@ theorem hasFDerivAt_radAvg {w : R3 → ℝ} (hw : ContDiffOn ℝ (⊤ : ℕ∞) 
   · exact (hcont x hxB w hwc (c - 1)).intervalIntegrable
   · refine (ContinuousOn.mono ?_ Set.uIoc_subset_uIcc).aestronglyMeasurable measurableSet_uIoc
     exact continuousOn_finsetSum _ fun i _ =>
-      (hcont x hxB _ (contDiffOn_dd hB hw i).continuousOn c).smul continuousOn_const
+      (hcont x hxB _ (hdd i) c).smul continuousOn_const
   · refine Eventually.of_forall fun t ht z hz => ?_
     have ht' := hIoc t ht
     rw [Set.uIcc_of_le zero_le_one] at ht'
@@ -616,7 +618,7 @@ theorem hasFDerivAt_radAvg {w : R3 → ℝ} (hw : ContDiffOn ℝ (⊤ : ℕ∞) 
     have ht' := hIoc t ht
     rw [Set.uIcc_of_le zero_le_one] at ht'
     have htz : t • z ∈ ball (0 : R3) 1 := hmapsI z hz t (by rw [Set.uIcc_of_le zero_le_one]; exact ht')
-    have hd := hasFDerivAt_dd_expand (differentiableAt_of_contDiffOn hB hw htz)
+    have hd := hasFDerivAt_dd_expand ((hw.contDiffAt (hB.mem_nhds htz)).differentiableAt one_ne_zero)
     have h1 : HasFDerivAt (fun z : R3 => t • z) (t • ContinuousLinearMap.id ℝ R3) z :=
       (hasFDerivAt_id z).const_smul t
     refine ((hd.comp z h1).const_mul (t ^ (c - 1))).congr_fderiv ?_
@@ -629,6 +631,11 @@ theorem hasFDerivAt_radAvg {w : R3 → ℝ} (hw : ContDiffOn ℝ (⊤ : ℕ∞) 
       Finset.mul_sum, hc']
     refine Finset.sum_congr rfl fun i _ => ?_
     ring
+
+theorem hasFDerivAt_radAvg {w : R3 → ℝ} (hw : ContDiffOn ℝ (⊤ : ℕ∞) w (ball 0 1)) {c : ℕ}
+    (hc : 1 ≤ c) {x : R3} (hx : x ∈ ball (0 : R3) 1) :
+    HasFDerivAt (radAvg c w) (∑ i, radAvg (c + 1) (dd i w) x • cproj i) x :=
+  hasFDerivAt_radAvg_one (hw.of_le (by simp)) hc hx
 
 /-- **Radial averages preserve smoothness and commute with derivatives**:
 `∂_l (E + c)⁻¹ w = (E + c + |l|)⁻¹ ∂_l w` on the unit ball. -/
@@ -659,12 +666,11 @@ theorem supN_radAvg_le {w : R3 → ℝ} {c : ℕ} {ρ : ℝ} :
   simpa using h
 
 /-- The radial average does not increase Hölder seminorms on centred closed balls. -/
-theorem holN_radAvg_le {μ : ℝ} (hμ : 0 ≤ μ) {w : R3 → ℝ}
-    (hw : ContDiffOn ℝ (⊤ : ℕ∞) w (ball 0 1)) {c : ℕ} {ρ : ℝ} (hρ : ρ < 1) :
+theorem holN_radAvg_continuous {μ : ℝ} (hμ : 0 ≤ μ) {w : R3 → ℝ}
+    (hwc : ContinuousOn w (ball 0 1)) {c : ℕ} {ρ : ℝ} (hρ : ρ < 1) :
     holN μ (closedBall 0 ρ) (radAvg c w) ≤ holN μ (closedBall 0 ρ) w := by
   refine holN_le_of_transfer fun H hH hW x hx y hy => ?_
   have hKB : closedBall (0 : R3) ρ ⊆ ball 0 1 := closedBall_subset_ball hρ
-  have hwc : ContinuousOn w (ball 0 1) := hw.continuousOn
   have hint : ∀ z ∈ closedBall (0 : R3) ρ,
       IntervalIntegrable (fun t : ℝ => t ^ (c - 1) * w (t • z)) volume 0 1 := by
     intro z hz
@@ -693,6 +699,11 @@ theorem holN_radAvg_le {μ : ℝ} (hμ : 0 ≤ μ) {w : R3 → ℝ}
             · exact h1.trans (mul_le_mul_of_nonneg_left hd hH)
         _ = H * dist x y ^ μ := one_mul _)
   simpa [Real.norm_eq_abs] using h
+
+theorem holN_radAvg_le {μ : ℝ} (hμ : 0 ≤ μ) {w : R3 → ℝ}
+    (hw : ContDiffOn ℝ (⊤ : ℕ∞) w (ball 0 1)) {c : ℕ} {ρ : ℝ} (hρ : ρ < 1) :
+    holN μ (closedBall 0 ρ) (radAvg c w) ≤ holN μ (closedBall 0 ρ) w :=
+  holN_radAvg_continuous hμ hw.continuousOn hρ
 
 /-- **Radial averages have norm at most one on `C^{j,μ}(B̄_ρ)`** for every `ρ < 1`: the ball is
 star-shaped, `t B̄_ρ ⊆ B̄_ρ`, and `∂_l (E + c)⁻¹ = (E + c + |l|)⁻¹ ∂_l`. -/

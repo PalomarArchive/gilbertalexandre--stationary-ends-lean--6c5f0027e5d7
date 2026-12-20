@@ -3,11 +3,18 @@ module
 public import StationaryEnds.AxiomAudit1
 public import StationaryEnds.AxiomAudit2
 public import StationaryEnds.AxiomAudit3
+public import StationaryEnds.AxiomAudit4
+public import StationaryEnds.AxiomAudit5
+public import StationaryEnds.AxiomAudit6
+public import StationaryEnds.AxiomAudit7
+public import StationaryEnds.AxiomAudit8
+public import StationaryEnds.AxiomAudit9
+public import StationaryEnds.AxiomAudit10
+public import StationaryEnds.AxiomAudit11
+public import StationaryEnds.AxiomAudit12
 
 /-!
-# Complete axiom audit umbrella for `StationaryEnds`
+# Axiom audit for StationaryEnds
 
-Re-exports all 3 axiom-audit shards covering 3541 exported
-`theorem`/`lemma` declarations across the library (each shard stays strictly below
-Palomar's 10,000-line per-file limit).
+The shards check exported proof-valued declarations and global or scoped instances.
 -/

@@ -1025,41 +1025,41 @@ variable {U : Pot2} {r₀ : ℝ}
 
 theorem contDiffAt_scaled_pieces (hD : CompactData (evalX U.1) (evalX U.2) (gEv U)
     (fun x => (gEv U x)⁻¹) r₀) (hr1 : r₀ ≤ 1 / 4) {q : ℝ × (Fin 3 → ℝ)} (hq : q ∈ scDom r₀) :
-    ContDiffAt ℝ 1 (vSc (evalX U.1) (evalX U.2)) q ∧ ContDiffAt ℝ 1 (qSc U) q ∧
-      ContDiffAt ℝ 1 (fun q : ℝ × (Fin 3 → ℝ) => √(sqR (kelvin q.2))) q ∧
-      ContDiffAt ℝ 1 (fun q : ℝ × (Fin 3 → ℝ) => sqR (kelvin q.2)) q ∧
-      ∀ i j, ContDiffAt ℝ 1 (fun q => gamRemSc U q i j) q := by
+    ContDiffAt ℝ ∞ (vSc (evalX U.1) (evalX U.2)) q ∧ ContDiffAt ℝ ∞ (qSc U) q ∧
+      ContDiffAt ℝ ∞ (fun q : ℝ × (Fin 3 → ℝ) => √(sqR (kelvin q.2))) q ∧
+      ContDiffAt ℝ ∞ (fun q : ℝ × (Fin 3 → ℝ) => sqR (kelvin q.2)) q ∧
+      ∀ i j, ContDiffAt ℝ ∞ (fun q => gamRemSc U q i j) q := by
   have hz := scDom_ne_zero hD.pos hq
   have hk := scDom_eucR_kq hD.pos hq
   have hcube := eucR_lt_quarter_of_scDom hD hr1 hq
-  have hM : ContDiffAt ℝ 1 (evalX U.1) (kq q) := (hD.smoothM _ hk).of_le (by simp)
-  have hJ : ContDiffAt ℝ 1 (evalX U.2) (kq q) := (hD.smoothJ _ hk).of_le (by simp)
-  have hkq : ContDiffAt ℝ 1 kq q := contDiffAt_kq hz
-  have hkel : ContDiffAt ℝ 1 (fun q : ℝ × (Fin 3 → ℝ) => kelvin q.2) q :=
+  have hM : ContDiffAt ℝ ∞ (evalX U.1) (kq q) := hD.smoothM _ hk
+  have hJ : ContDiffAt ℝ ∞ (evalX U.2) (kq q) := hD.smoothJ _ hk
+  have hkq : ContDiffAt ℝ ∞ kq q := contDiffAt_kq hz
+  have hkel : ContDiffAt ℝ ∞ (fun q : ℝ × (Fin 3 → ℝ) => kelvin q.2) q :=
     (contDiffAt_kelvin (radS_ne_zero_of_ne hz)).comp q contDiffAt_snd
-  have hsq : ContDiffAt ℝ 1 (fun q : ℝ × (Fin 3 → ℝ) => sqR (kelvin q.2)) q :=
+  have hsq : ContDiffAt ℝ ∞ (fun q : ℝ × (Fin 3 → ℝ) => sqR (kelvin q.2)) q :=
     (contDiff_sqR.contDiffAt.of_le le_top).comp q hkel
-  have hrk : ContDiffAt ℝ 1 (fun q : ℝ × (Fin 3 → ℝ) => √(sqR (kelvin q.2))) q :=
+  have hrk : ContDiffAt ℝ ∞ (fun q : ℝ × (Fin 3 → ℝ) => √(sqR (kelvin q.2))) q :=
     contDiffAt_rkel hz
   have hM' := hM.comp q hkq
   have hJ' := hJ.comp q hkq
-  have hP : ContDiffAt ℝ 1 (pScU U) q := (hM'.pow 2).add (hJ'.pow 2)
-  have hZM : ContDiffAt ℝ 1 (zSc (evalX U.1)) q := contDiffAt_zSc hz hM
-  have hZJ : ContDiffAt ℝ 1 (zSc (evalX U.2)) q := contDiffAt_zSc hz hJ
+  have hP : ContDiffAt ℝ ∞ (pScU U) q := (hM'.pow 2).add (hJ'.pow 2)
+  have hZM : ContDiffAt ℝ ∞ (zSc (evalX U.1)) q := contDiffAt_zSc hz hM
+  have hZJ : ContDiffAt ℝ ∞ (zSc (evalX U.2)) q := contDiffAt_zSc hz hJ
   have hpos : 0 < 1 + 4 * (zSc (evalX U.1) q ^ 2 + zSc (evalX U.2) q ^ 2) := by positivity
-  have hchi : ContDiffAt ℝ 1 (chi2Sc U) q :=
+  have hchi : ContDiffAt ℝ ∞ (chi2Sc U) q :=
     (Real.contDiffAt_sqrt hpos.ne').comp q
       (contDiffAt_const.add (contDiffAt_const.mul ((hZM.pow 2).add (hZJ.pow 2))))
   have hchi0 : 1 + chi2Sc U q ≠ 0 := by
     have := Real.sqrt_nonneg (1 + 4 * (zSc (evalX U.1) q ^ 2 + zSc (evalX U.2) q ^ 2))
     rw [chi2Sc]; positivity
-  have hdq : ContDiffAt ℝ 1 (fun q => divQuot (evalX U.1) (kq q)) q :=
-    ((contDiffAt_divQuot hD.smoothM hk).of_le (by simp)).comp q hkq
-  have hdM : ContDiffAt ℝ 1 (dMSc U) q := hdq.clm_apply hkel
-  have hQ : ContDiffAt ℝ 1 (qSc U) q :=
+  have hdq : ContDiffAt ℝ ∞ (fun q => divQuot (evalX U.1) (kq q)) q :=
+    (contDiffAt_divQuot hD.smoothM hk).comp q hkq
+  have hdM : ContDiffAt ℝ ∞ (dMSc U) q := hdq.clm_apply hkel
+  have hQ : ContDiffAt ℝ ∞ (qSc U) q :=
     (((contDiffAt_const.mul hsq).mul hP).div (contDiffAt_const.add hchi) hchi0).add
       ((contDiffAt_const.mul hrk).mul hdM)
-  have hG : ∀ i j, ContDiffAt ℝ 1 (fun q => gRemSc U q i j) q := fun i j => by
+  have hG : ∀ i j, ContDiffAt ℝ ∞ (fun q => gRemSc U q i j) q := fun i j => by
     simp only [gRemSc, Matrix.of_apply]
     exact (hsq.mul (((analyticAt_evalX _ hcube).contDiffAt).comp q hkq)).add
       ((((analyticAt_evalX _ hcube).contDiffAt).comp q hkq).mul
@@ -1071,28 +1071,42 @@ theorem contDiffAt_scaled_pieces (hD : CompactData (evalX U.1) (evalX U.2) (gEv 
     ((contDiffAt_reflMat hy0 a i).comp q contDiffAt_snd).mul (hG i j)).mul
       ((contDiffAt_reflMat hy0 j b).comp q contDiffAt_snd)
 
-theorem contDiffOn_hSc (hD : CompactData (evalX U.1) (evalX U.2) (gEv U)
+theorem contDiffOn_hSc_smooth (hD : CompactData (evalX U.1) (evalX U.2) (gEv U)
     (fun x => (gEv U x)⁻¹) r₀) (hr1 : r₀ ≤ 1 / 4) (i j : Fin 3) :
-    ContDiffOn ℝ 1 (fun q => hSc U q i j) (scDom r₀) := fun q hq => by
+    ContDiffOn ℝ ∞ (fun q => hSc U q i j) (scDom r₀) := fun q hq => by
   obtain ⟨hV, hQ, -, -, hG⟩ := contDiffAt_scaled_pieces hD hr1 hq
   exact (((hV.inv (ernstV_pos _ _).ne').mul (hG i j)).add (hQ.mul contDiffAt_const)).contDiffWithinAt
 
+theorem contDiffOn_hSc (hD : CompactData (evalX U.1) (evalX U.2) (gEv U)
+    (fun x => (gEv U x)⁻¹) r₀) (hr1 : r₀ ≤ 1 / 4) (i j : Fin 3) :
+    ContDiffOn ℝ 1 (fun q => hSc U q i j) (scDom r₀) :=
+  (contDiffOn_hSc_smooth hD hr1 i j).of_le (by simp)
+
 theorem contDiffOn_qSc (hD : CompactData (evalX U.1) (evalX U.2) (gEv U)
     (fun x => (gEv U x)⁻¹) r₀) (hr1 : r₀ ≤ 1 / 4) : ContDiffOn ℝ 1 (qSc U) (scDom r₀) :=
-  fun _ hq => (contDiffAt_scaled_pieces hD hr1 hq).2.1.contDiffWithinAt
+  fun _ hq => ((contDiffAt_scaled_pieces hD hr1 hq).2.1.of_le (by simp)).contDiffWithinAt
+
+theorem contDiffOn_gamRemSc_smooth (hD : CompactData (evalX U.1) (evalX U.2) (gEv U)
+    (fun x => (gEv U x)⁻¹) r₀) (hr1 : r₀ ≤ 1 / 4) (i j : Fin 3) :
+    ContDiffOn ℝ ∞ (fun q => gamRemSc U q i j) (scDom r₀) :=
+  fun _ hq => ((contDiffAt_scaled_pieces hD hr1 hq).2.2.2.2 i j).contDiffWithinAt
 
 theorem contDiffOn_gamRemSc (hD : CompactData (evalX U.1) (evalX U.2) (gEv U)
     (fun x => (gEv U x)⁻¹) r₀) (hr1 : r₀ ≤ 1 / 4) (i j : Fin 3) :
     ContDiffOn ℝ 1 (fun q => gamRemSc U q i j) (scDom r₀) :=
-  fun _ hq => ((contDiffAt_scaled_pieces hD hr1 hq).2.2.2.2 i j).contDiffWithinAt
+  (contDiffOn_gamRemSc_smooth hD hr1 i j).of_le (by simp)
 
-theorem contDiffOn_vRemSc (hD : CompactData (evalX U.1) (evalX U.2) (gEv U)
-    (fun x => (gEv U x)⁻¹) r₀) (hr1 : r₀ ≤ 1 / 4) : ContDiffOn ℝ 1 (vRemSc U) (scDom r₀) :=
+theorem contDiffOn_vRemSc_smooth (hD : CompactData (evalX U.1) (evalX U.2) (gEv U)
+    (fun x => (gEv U x)⁻¹) r₀) (hr1 : r₀ ≤ 1 / 4) : ContDiffOn ℝ ∞ (vRemSc U) (scDom r₀) :=
   fun q hq => by
     obtain ⟨hV, hQ, hrk, hsq, -⟩ := contDiffAt_scaled_pieces hD hr1 hq
     exact (hV.mul (((contDiffAt_const.mul hsq).mul contDiffAt_const).sub (hQ.mul
       (contDiffAt_const.sub (((contDiffAt_const.mul contDiffAt_fst).mul hrk).mul
         contDiffAt_const))))).contDiffWithinAt
+
+theorem contDiffOn_vRemSc (hD : CompactData (evalX U.1) (evalX U.2) (gEv U)
+    (fun x => (gEv U x)⁻¹) r₀) (hr1 : r₀ ≤ 1 / 4) : ContDiffOn ℝ 1 (vRemSc U) (scDom r₀) :=
+  (contDiffOn_vRemSc_smooth hD hr1).of_le (by simp)
 
 theorem two_m_div_eucR_inv_smul {μ : ℝ} (hμ : 0 < μ) {z : Fin 3 → ℝ} (hz : z ≠ 0) (m : ℝ) :
     2 * m / eucR (μ⁻¹ • z) = 2 * μ * √(sqR (kelvin z)) * m := by

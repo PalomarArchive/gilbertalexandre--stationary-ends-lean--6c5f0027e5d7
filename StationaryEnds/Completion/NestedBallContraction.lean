@@ -1,6 +1,6 @@
 module
 
-public import StationaryEnds.Completion.PoissonSchauder
+public import StationaryEnds.Completion.DirichletProblem
 public import StationaryEnds.EllipticRegularity.CauchyEstimates
 
 /-!
@@ -778,46 +778,24 @@ theorem xNorm_congr {j : ℕ} {D : ℝ} {f g : R3 → ℝ} (h : EqOn f g (ball 0
   unfold xNorm
   exact iSup_congr fun ρ => iSup_congr fun hρ => iSup_congr fun n => by rw [Mn_congr hρ.2 h]
 
-/-- **Hypothesis bundle for the Dirichlet problem on `B₁`.** A linear solver `P(f, b)` of
-`Δ v = f` on `B₁` with boundary trace `b`, smooth for smooth `f`, together with the `n = 0`
-global boundary Schauder estimate `‖P(f,b)‖_{C^{2,μ}(B₁)} ≤ C₀ (‖b‖ + ‖f‖_{C^{0,μ}(B₁)})`. The
-existence theory and this boundary estimate are the only PDE input not derived here; every
-`n ≥ 1` (interior) step is proved from `interior_schauder`. -/
-structure DirichletSchauderB1 (μ : ℝ) where
-  /-- The solution `P(f, b)`. -/
-  sol : (R3 → ℝ) → (R3 → ℝ) → R3 → ℝ
-  /-- The boundary norm `‖b‖_{C^{2,μ}(∂B₁)}`. -/
-  bnorm : (R3 → ℝ) → ℝ≥0∞
-  /-- The global Schauder constant. -/
-  C₀ : ℝ
-  one_le_C₀ : 1 ≤ C₀
-  smooth : ∀ f b, ContDiffOn ℝ (⊤ : ℕ∞) f (ball 0 1) →
-    ContDiffOn ℝ (⊤ : ℕ∞) (sol f b) (ball 0 1)
-  lapl_sol : ∀ f b, ContDiffOn ℝ (⊤ : ℕ∞) f (ball 0 1) → EqOn (lapl (sol f b)) f (ball 0 1)
-  schauder : ∀ f b, ContDiffOn ℝ (⊤ : ℕ∞) f (ball 0 1) →
-    cjNorm μ 2 (ball 0 1) (sol f b) ≤ ENNReal.ofReal C₀ * (bnorm b + cjNorm μ 0 (ball 0 1) f)
-  sol_sub : ∀ f₁ f₂ b, ContDiffOn ℝ (⊤ : ℕ∞) f₁ (ball 0 1) →
-    ContDiffOn ℝ (⊤ : ℕ∞) f₂ (ball 0 1) →
-    EqOn (fun x => sol f₁ b x - sol f₂ b x) (sol (fun x => f₁ x - f₂ x) (fun _ => 0)) (ball 0 1)
-  bnorm_zero : bnorm (fun _ => 0) = 0
-
 /-- **A priori estimate in `X₂(D)`**: for `D ≥ D₀` (depending only on Schauder constants),
 `‖P(f, b)‖_{2,D} ≤ C₂ (‖b‖ + ‖f‖_{0,D})`; here `C₂ = 2 (C₀ + C √e)`, i.e. the paper's
 `2 C₀` with `C₀` enlarged by the interior constant. -/
 theorem xNorm_apriori (hμ0 : 0 < μ) (hμ1 : μ < 1) (S : DirichletSchauderB1 μ) :
     ∃ D₀ C₂ : ℝ, 1 ≤ D₀ ∧ 0 < C₂ ∧ ∀ D, D₀ ≤ D → ∀ f b, ContDiffOn ℝ (⊤ : ℕ∞) f (ball 0 1) →
-      xNorm μ 2 D (S.sol f b) ≤ ENNReal.ofReal C₂ * (S.bnorm b + xNorm μ 0 D f) := by
+      cjNorm μ 0 (ball 0 1) f ≠ ⊤ → traceNorm μ b ≠ ⊤ →
+      xNorm μ 2 D (S.sol f b) ≤ ENNReal.ofReal C₂ * (traceNorm μ b + xNorm μ 0 D f) := by
   obtain ⟨C, hC1, hstepC⟩ := Mn_two_le hμ0 hμ1
   set e := Real.exp (1 / 2) with he
   have he0 : 0 < e := Real.exp_pos _
   have hC₀ := S.one_le_C₀
   refine ⟨32 * C * e + 1, 2 * (S.C₀ + C * e), by nlinarith, by positivity, ?_⟩
-  intro D hD f b hf
+  intro D hD f b hf hff hb
   have hD0 : 0 < D := by nlinarith
   set v := S.sol f b with hvdef
-  have hv := S.smooth f b hf
+  have hv := S.smooth f b hff hb hf
   set F := xNorm μ 0 D f with hFdef
-  set K := ENNReal.ofReal (2 * (S.C₀ + C * e)) * (S.bnorm b + F) with hKdef
+  set K := ENNReal.ofReal (2 * (S.C₀ + C * e)) * (traceNorm μ b + F) with hKdef
   have hhalf : ENNReal.ofReal (C * e) * F ≤ ENNReal.ofReal (1 / 2) * K := by
     rw [hKdef, ← mul_assoc, ← ENNReal.ofReal_mul (by norm_num)]
     refine mul_le_mul' (ENNReal.ofReal_le_ofReal (by nlinarith)) le_add_self
@@ -831,7 +809,7 @@ theorem xNorm_apriori (hμ0 : 0 < μ) (hμ1 : μ < 1) (S : DirichletSchauderB1 �
     | zero =>
       intro ρ hρ
       rw [wgt_zero, ENNReal.ofReal_one, one_mul, Mn_zero_eq]
-      refine (cjNorm_mono 2 (closedBall_subset_ball hρ.2)).trans ((S.schauder f b hf).trans ?_)
+      refine (cjNorm_mono 2 (closedBall_subset_ball hρ.2)).trans ((S.schauder f b hff hb).trans ?_)
       refine mul_le_mul' (ENNReal.ofReal_le_ofReal (by nlinarith)) (add_le_add le_rfl ?_)
       exact cjNorm_ball_le_xNorm
     | succ n ih =>
@@ -840,7 +818,7 @@ theorem xNorm_apriori (hμ0 : 0 < μ) (hμ1 : μ < 1) (S : DirichletSchauderB1 �
       have hρ' := add_hstep_mem (N := n + 1) hρ
       obtain ⟨hw1, hw2⟩ := wgt_step hD0 hρ.2 n
       have hs := hstepC v hv n ρ h (hstep_pos hρ.2) (hstep_le_one hρ) hρ'.2
-      rw [Mn_congr hρ'.2 (S.lapl_sol f b hf)] at hs
+      rw [Mn_congr hρ'.2 (S.solves f b hff hb).lapl_eq] at hs
       set Mf := Mn μ (n + 1) 0 f (ρ + h)
       set Mv := Mn μ n 2 v (ρ + h)
       have hF1 : ENNReal.ofReal (wgt D (n + 1) (ρ + h)) * Mf ≤ F := le_xNorm hρ' (n + 1)
@@ -1229,7 +1207,8 @@ variable {μ : ℝ}
 distances has a unique fixed point there (Picard iteration and `xNorm_complete`). -/
 theorem xNorm_fixed_point {j : ℕ} {D δ : ℝ} (hD : 0 < D) (hδ : 0 < δ)
     (T : (R3 → ℝ) → R3 → ℝ)
-    (hTs : ∀ V, ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1) → ContDiffOn ℝ (⊤ : ℕ∞) (T V) (ball 0 1))
+    (hTs : ∀ V, ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1) → xNorm μ j D V ≤ ENNReal.ofReal δ →
+      ContDiffOn ℝ (⊤ : ℕ∞) (T V) (ball 0 1))
     (hTb : ∀ V, ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1) → xNorm μ j D V ≤ ENNReal.ofReal δ →
       xNorm μ j D (T V) ≤ ENNReal.ofReal δ)
     (hTc : ∀ V W, ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1) → ContDiffOn ℝ (⊤ : ℕ∞) W (ball 0 1) →
@@ -1248,7 +1227,7 @@ theorem xNorm_fixed_point {j : ℕ} {D δ : ℝ} (hD : 0 < D) (hδ : 0 < δ)
     intro k
     induction k with
     | zero => exact ⟨contDiffOn_const, by rw [hU0, xNorm_zero]; exact zero_le⟩
-    | succ k ih => rw [hUs]; exact ⟨hTs _ ih.1, hTb _ ih.1 ih.2⟩
+    | succ k ih => rw [hUs]; exact ⟨hTs _ ih.1 ih.2, hTb _ ih.1 ih.2⟩
   have hsm := fun k => (hinv k).1
   have hbd := fun k => (hinv k).2
   have hhalf : ∀ k, (1 / 2 : ℝ) ^ (k + 1) = 1 / 2 * (1 / 2) ^ k := fun k => by ring
@@ -1327,7 +1306,7 @@ theorem xNorm_fixed_point {j : ℕ} {D δ : ℝ} (hD : 0 < D) (hδ : 0 < δ)
     have hle : ∀ k, xNorm μ j D (fun x => T Us x - Us x) ≤
         ENNReal.ofReal (8 * δ * (1 / 2) ^ k) := by
       intro k
-      refine (xNorm_sub_triangle (hTs _ hUss) (hTs _ (hsm k)) hUss).trans ?_
+      refine (xNorm_sub_triangle (hTs _ hUss hUsb) (hTs _ (hsm k) (hbd k)) hUss).trans ?_
       have h1 := hTc _ _ hUss (hsm k) hUsb (hbd k)
       rw [xNorm_sub_comm hUss (hsm k)] at h1
       have h2 := hlim' (k + 1)
@@ -1367,7 +1346,7 @@ variable {μ : ℝ}
 
 /-- Two fixed points of a map which halves `C^{2,μ}(B₁)` distances coincide on `B₁`. -/
 theorem eqOn_of_C2_contraction {T : (R3 → ℝ) → R3 → ℝ} {δu : ℝ} {V W : R3 → ℝ}
-    (hV : ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1)) (hW : ContDiffOn ℝ (⊤ : ℕ∞) W (ball 0 1))
+    (hV : ContDiffOn ℝ 2 V (ball 0 1)) (hW : ContDiffOn ℝ 2 W (ball 0 1))
     (hVb : cjNorm μ 2 (ball 0 1) V ≤ ENNReal.ofReal δu)
     (hWb : cjNorm μ 2 (ball 0 1) W ≤ ENNReal.ofReal δu)
     (hVfix : EqOn (T V) V (ball 0 1)) (hWfix : EqOn (T W) W (ball 0 1))
@@ -1378,7 +1357,7 @@ theorem eqOn_of_C2_contraction {T : (R3 → ℝ) → R3 → ℝ} {δu : ℝ} {V 
       cjNorm μ 2 (ball 0 1) (fun x => T V x - T W x) :=
     cjNorm_congr isOpen_ball subset_rfl fun x hx => by rw [hVfix hx, hWfix hx]
   have hfin : cjNorm μ 2 (ball 0 1) (fun x => V x - W x) ≠ ⊤ :=
-    ((cjNorm_sub_le' isOpen_ball subset_rfl hV hW 2).trans_lt (ENNReal.add_lt_top.2
+    ((cjNorm_sub_two isOpen_ball hV hW).trans_lt (ENNReal.add_lt_top.2
       ⟨hVb.trans_lt ENNReal.ofReal_lt_top, hWb.trans_lt ENNReal.ofReal_lt_top⟩)).ne
   refine eqOn_of_cjNorm_sub_eq_zero (eq_zero_of_le_half hfin ?_)
   calc cjNorm μ 2 (ball 0 1) (fun x => V x - W x)
@@ -1402,7 +1381,7 @@ theorem nested_ball_fixed_point (hμ0 : 0 < μ) (hμ1 : μ < 1) (S : DirichletSc
         xNorm μ 2 D U ≤ ENNReal.ofReal δ → xNorm μ 2 D V ≤ ENNReal.ofReal δ →
         xNorm μ 0 D (fun x => F U x - F V x) ≤
           ENNReal.ofReal (K * δ ^ 2) * xNorm μ 2 D (fun x => U x - V x)) →
-      S.bnorm b ≤ ENNReal.ofReal β → C₂ * (β + K * δ ^ 3) ≤ δ → C₂ * (K * δ ^ 2) ≤ 1 / 2 →
+      traceNorm μ b ≤ ENNReal.ofReal β → C₂ * (β + K * δ ^ 3) ≤ δ → C₂ * (K * δ ^ 2) ≤ 1 / 2 →
       ∃ Ustar : R3 → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) Ustar (ball 0 1) ∧
         xNorm μ 2 D Ustar ≤ ENNReal.ofReal δ ∧ EqOn (S.sol (F Ustar) b) Ustar (ball 0 1) ∧
         (∀ V, ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1) → xNorm μ 2 D V ≤ ENNReal.ofReal δ →
@@ -1413,12 +1392,17 @@ theorem nested_ball_fixed_point (hμ0 : 0 < μ) (hμ1 : μ < 1) (S : DirichletSc
   intro D hD F b K δ β hδ hK hβ hFs hF0 hFL hb hsm1 hsm2
   have hD0 : 0 < D := by linarith
   set T : (R3 → ℝ) → R3 → ℝ := fun V => S.sol (F V) b with hTdef
-  have hTs : ∀ V, ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1) → ContDiffOn ℝ (⊤ : ℕ∞) (T V) (ball 0 1) :=
-    fun V hV => S.smooth _ _ (hFs V hV)
+  have hbf : traceNorm μ b ≠ ⊤ := (hb.trans_lt ENNReal.ofReal_lt_top).ne
+  have hff : ∀ V, ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1) → xNorm μ 2 D V ≤ ENNReal.ofReal δ →
+      cjNorm μ 0 (ball 0 1) (F V) ≠ ⊤ := fun V hV hVb =>
+    (cjNorm_ball_le_xNorm.trans_lt ((hF0 V hV hVb).trans_lt ENNReal.ofReal_lt_top)).ne
+  have hTs : ∀ V, ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1) → xNorm μ 2 D V ≤ ENNReal.ofReal δ →
+      ContDiffOn ℝ (⊤ : ℕ∞) (T V) (ball 0 1) :=
+    fun V hV hVb => S.smooth _ _ (hff V hV hVb) hbf (hFs V hV)
   have hTb : ∀ V, ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1) → xNorm μ 2 D V ≤ ENNReal.ofReal δ →
       xNorm μ 2 D (T V) ≤ ENNReal.ofReal δ := fun V hV hVb => by
-    refine (hap D hD (F V) b (hFs V hV)).trans ?_
-    calc ENNReal.ofReal C₂ * (S.bnorm b + xNorm μ 0 D (F V))
+    refine (hap D hD (F V) b (hFs V hV) (hff V hV hVb) hbf).trans ?_
+    calc ENNReal.ofReal C₂ * (traceNorm μ b + xNorm μ 0 D (F V))
         ≤ ENNReal.ofReal C₂ * (ENNReal.ofReal β + ENNReal.ofReal (K * δ ^ 3)) :=
           mul_le_mul' le_rfl (add_le_add hb (hF0 V hV hVb))
       _ = ENNReal.ofReal (C₂ * (β + K * δ ^ 3)) := by
@@ -1431,10 +1415,13 @@ theorem nested_ball_fixed_point (hμ0 : 0 < μ) (hμ1 : μ < 1) (S : DirichletSc
     intro V W hV hW hVb hWb
     have e : xNorm μ 2 D (fun x => T V x - T W x) =
         xNorm μ 2 D (S.sol (fun x => F V x - F W x) (fun _ => 0)) :=
-      xNorm_congr (S.sol_sub _ _ _ (hFs V hV) (hFs W hW))
+      xNorm_congr ((S.sol_sub (hff V hV hVb) (hff W hW hWb) hbf).mono ball_subset_closedBall)
     rw [e]
-    refine (hap D hD _ _ ((hFs V hV).sub (hFs W hW))).trans ?_
-    rw [S.bnorm_zero, zero_add]
+    have hfg : cjNorm μ 0 (ball 0 1) (fun x => F V x - F W x) ≠ ⊤ :=
+      (cjNorm_sub_zero_order.trans_lt (ENNReal.add_lt_top.2
+        ⟨(hff V hV hVb).lt_top, (hff W hW hWb).lt_top⟩)).ne
+    refine (hap D hD _ _ ((hFs V hV).sub (hFs W hW)) hfg (by simp [traceNorm_zero])).trans ?_
+    rw [traceNorm_zero, zero_add]
     calc ENNReal.ofReal C₂ * xNorm μ 0 D (fun x => F V x - F W x)
         ≤ ENNReal.ofReal C₂ * (ENNReal.ofReal (K * δ ^ 2) * xNorm μ 2 D (fun x => V x - W x)) :=
           mul_le_mul' le_rfl (hFL V W hV hW hVb hWb)
@@ -1445,11 +1432,49 @@ theorem nested_ball_fixed_point (hμ0 : 0 < μ) (hμ1 : μ < 1) (S : DirichletSc
   obtain ⟨Us, hUss, hUsb, hfix, huniq⟩ := xNorm_fixed_point hD0 hδ T hTs hTb hTc
   exact ⟨Us, hUss, hUsb, hfix, huniq, analyticOnNhd_of_xNorm hD0 hδ.le hUss hUsb⟩
 
+/-- The zero-boundary estimate controls two classical solutions with the same trace.
+Only the difference of their sources needs a finite Hölder norm. -/
+theorem DirichletSchauderB1.sub_le (S : DirichletSchauderB1 μ)
+    {u v f g b : R3 → ℝ} (hu : SolvesDirichlet u f b) (hv : SolvesDirichlet v g b)
+    (hfg : cjNorm μ 0 (ball 0 1) (fun x => f x - g x) ≠ ⊤) :
+    cjNorm μ 2 (ball 0 1) (fun x => u x - v x) ≤
+      ENNReal.ofReal S.C₀ * cjNorm μ 0 (ball 0 1) (fun x => f x - g x) := by
+  have hz : traceNorm μ (fun _ => 0) ≠ ⊤ := by simp [traceNorm_zero]
+  have he := (hu.sub hv).unique (S.solves _ _ hfg hz)
+  rw [cjNorm_congr isOpen_ball subset_rfl (he.mono ball_subset_closedBall)]
+  simpa only [traceNorm_zero, zero_add] using S.schauder _ _ hfg hz
+
+/-- Finite-regularity comparison with a fixed point known only on the open ball.
+The competitor is a classical solution of the equation with its own boundary
+values. No fixed-point equality or higher regularity is assumed for it. -/
+theorem eqOn_of_dirichlet_small (S : DirichletSchauderB1 μ) {u v f g b : R3 → ℝ}
+    {A L : ℝ} (hL : 0 ≤ L) (hs : S.C₀ * L ≤ 1 / 2)
+    (hu : SolvesDirichlet u f b) (hg : cjNorm μ 0 (ball 0 1) g ≠ ⊤)
+    (hb : traceNorm μ b ≠ ⊤) (hv : ContDiffOn ℝ 2 v (ball 0 1))
+    (he : EqOn (S.sol g b) v (ball 0 1))
+    (hub : cjNorm μ 2 (ball 0 1) u ≤ ENNReal.ofReal A)
+    (hvb : cjNorm μ 2 (ball 0 1) v ≤ ENNReal.ofReal A)
+    (hfg : cjNorm μ 0 (ball 0 1) (fun x => f x - g x) ≤
+      ENNReal.ofReal L * cjNorm μ 2 (ball 0 1) (fun x => u x - v x)) :
+    EqOn u v (ball 0 1) := by
+  have hfin : cjNorm μ 2 (ball 0 1) (fun x => u x - v x) ≠ ⊤ :=
+    ((cjNorm_sub_two isOpen_ball hu.regular hv).trans_lt (ENNReal.add_lt_top.2
+      ⟨hub.trans_lt ENNReal.ofReal_lt_top, hvb.trans_lt ENNReal.ofReal_lt_top⟩)).ne
+  have hfg' := (hfg.trans_lt (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin).lt_top).ne
+  have h := S.sub_le hu (S.solves _ _ hg hb) hfg'
+  have hcong : EqOn (fun x => u x - S.sol g b x) (fun x => u x - v x) (ball 0 1) :=
+    fun x hx => congrArg (u x - ·) (he hx)
+  rw [cjNorm_congr isOpen_ball subset_rfl hcong] at h
+  refine eqOn_of_cjNorm_sub_eq_zero (eq_zero_of_le_half hfin ?_)
+  refine h.trans ((mul_le_mul' le_rfl hfg).trans ?_)
+  rw [← mul_assoc, mul_comm (ENNReal.ofReal S.C₀), ← ENNReal.ofReal_mul hL, mul_comm L]
+  exact mul_le_mul' (ENNReal.ofReal_le_ofReal hs) le_rfl
+
 /-- **Theorem 2, analytic core (`sec:analytic`)**: the nested-ball contraction together with the
-coincidence step. In the setting of `nested_ball_fixed_point`, if moreover `U ↦ P(F(U), b)` halves
-`C^{2,μ}(B₁)` distances on a uniqueness ball of radius `δu ≥ δ`, then every `C^{2,μ}` solution
-`U_ε` of `U = P(F(U), b)` in that ball equals the `X₂(D)` fixed point `U_*` on `B₁`, hence is real
-analytic on `B_{1/2}`. -/
+coincidence step. In the setting of `nested_ball_fixed_point`, if `F` is Lipschitz
+from the finite `C^{2,μ}` ball of radius `δu ≥ δ` to `C^{0,μ}` with `C₀ L ≤ 1/2`, then
+every classical solution of `ΔU_ε = F(U_ε)` with trace `b` in that ball equals the
+`X₂(D)` fixed point on `B₁`. In particular it is analytic across zero. -/
 theorem nested_ball_contraction_analytic (hμ0 : 0 < μ) (hμ1 : μ < 1) (S : DirichletSchauderB1 μ) :
     ∃ D₀ C₂ : ℝ, 1 ≤ D₀ ∧ 0 < C₂ ∧ ∀ D, D₀ ≤ D →
     ∀ (F : (R3 → ℝ) → R3 → ℝ) (b : R3 → ℝ) (K δ β δu : ℝ), 0 < δ → 0 ≤ K → 0 ≤ β → δ ≤ δu →
@@ -1460,30 +1485,33 @@ theorem nested_ball_contraction_analytic (hμ0 : 0 < μ) (hμ1 : μ < 1) (S : Di
         xNorm μ 2 D U ≤ ENNReal.ofReal δ → xNorm μ 2 D V ≤ ENNReal.ofReal δ →
         xNorm μ 0 D (fun x => F U x - F V x) ≤
           ENNReal.ofReal (K * δ ^ 2) * xNorm μ 2 D (fun x => U x - V x)) →
-      S.bnorm b ≤ ENNReal.ofReal β → C₂ * (β + K * δ ^ 3) ≤ δ → C₂ * (K * δ ^ 2) ≤ 1 / 2 →
-      (∀ V W, ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1) → ContDiffOn ℝ (⊤ : ℕ∞) W (ball 0 1) →
+      traceNorm μ b ≤ ENNReal.ofReal β → C₂ * (β + K * δ ^ 3) ≤ δ → C₂ * (K * δ ^ 2) ≤ 1 / 2 →
+      ∀ L : ℝ, 0 ≤ L → S.C₀ * L ≤ 1 / 2 →
+      (∀ V W, ContDiffOn ℝ 2 V (ball 0 1) → ContDiffOn ℝ 2 W (ball 0 1) →
         cjNorm μ 2 (ball 0 1) V ≤ ENNReal.ofReal δu → cjNorm μ 2 (ball 0 1) W ≤ ENNReal.ofReal δu →
-        cjNorm μ 2 (ball 0 1) (fun x => S.sol (F V) b x - S.sol (F W) b x) ≤
-          ENNReal.ofReal (1 / 2) * cjNorm μ 2 (ball 0 1) (fun x => V x - W x)) →
+        cjNorm μ 0 (ball 0 1) (fun x => F V x - F W x) ≤
+          ENNReal.ofReal L * cjNorm μ 2 (ball 0 1) (fun x => V x - W x)) →
       ∃ Ustar : R3 → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) Ustar (ball 0 1) ∧
         xNorm μ 2 D Ustar ≤ ENNReal.ofReal δ ∧ EqOn (S.sol (F Ustar) b) Ustar (ball 0 1) ∧
         (∀ V, ContDiffOn ℝ (⊤ : ℕ∞) V (ball 0 1) → xNorm μ 2 D V ≤ ENNReal.ofReal δ →
           EqOn (S.sol (F V) b) V (ball 0 1) → EqOn V Ustar (ball 0 1)) ∧
         AnalyticOnNhd ℝ Ustar (ball 0 (1 / 2)) ∧
-        ∀ Ueps, ContDiffOn ℝ (⊤ : ℕ∞) Ueps (ball 0 1) →
+        ∀ Ueps, SolvesDirichlet Ueps (F Ueps) b →
           cjNorm μ 2 (ball 0 1) Ueps ≤ ENNReal.ofReal δu →
-          EqOn (S.sol (F Ueps) b) Ueps (ball 0 1) →
           EqOn Ueps Ustar (ball 0 1) ∧ AnalyticOnNhd ℝ Ueps (ball 0 (1 / 2)) := by
   obtain ⟨D₀, C₂, hD₀, hC₂, hcore⟩ := nested_ball_fixed_point hμ0 hμ1 S
   refine ⟨D₀, C₂, hD₀, hC₂, ?_⟩
-  intro D hD F b K δ β δu hδ hK hβ hδu hFs hF0 hFL hb hsm1 hsm2 hcontr2
+  intro D hD F b K δ β δu hδ hK hβ hδu hFs hF0 hFL hb hsm1 hsm2 L hL hs hcontr2
   obtain ⟨Us, hUss, hUsb, hfix, huniq, han⟩ :=
     hcore D hD F b K δ β hδ hK hβ hFs hF0 hFL hb hsm1 hsm2
-  refine ⟨Us, hUss, hUsb, hfix, huniq, han, fun Ue hUe hUeb hUefix => ?_⟩
+  refine ⟨Us, hUss, hUsb, hfix, huniq, han, fun Ue hUe hUeb => ?_⟩
   have hUsc : cjNorm μ 2 (ball 0 1) Us ≤ ENNReal.ofReal δu :=
     (cjNorm_ball_le_xNorm (D := D)).trans (hUsb.trans (ENNReal.ofReal_le_ofReal hδu))
-  have heq := eqOn_of_C2_contraction (T := fun V => S.sol (F V) b) hUe hUss hUeb hUsc hUefix hfix
-    (hcontr2 Ue Us hUe hUss hUeb hUsc)
+  have hfg : cjNorm μ 0 (ball 0 1) (F Us) ≠ ⊤ :=
+    (cjNorm_ball_le_xNorm.trans_lt ((hF0 Us hUss hUsb).trans_lt ENNReal.ofReal_lt_top)).ne
+  have hUs2 : ContDiffOn ℝ 2 Us (ball 0 1) := hUss.of_le (by simp)
+  have heq := eqOn_of_dirichlet_small S hL hs hUe hfg (hb.trans_lt ENNReal.ofReal_lt_top).ne
+    hUs2 hfix hUeb hUsc (hcontr2 Ue Us hUe.regular hUs2 hUeb hUsc)
   refine ⟨heq, fun x hx => (han x hx).congr ?_⟩
   exact eventuallyEq_of_mem (isOpen_ball.mem_nhds (ball_subset_ball (by norm_num) hx))
     fun y hy => (heq hy).symm
@@ -1603,7 +1631,7 @@ so for every sufficiently small boundary trace the fixed point exists, is unique
 is real analytic on `B_{1/2}`. Only the Dirichlet solver `S` remains a hypothesis. -/
 theorem cubeRad_fixed_point_analytic (hμ0 : 0 < μ) (hμ1 : μ < 1) (S : DirichletSchauderB1 μ) :
     ∃ D₀ δ β : ℝ, 1 ≤ D₀ ∧ 0 < δ ∧ 0 < β ∧ ∀ D, D₀ ≤ D → ∀ b : R3 → ℝ,
-      S.bnorm b ≤ ENNReal.ofReal β →
+      traceNorm μ b ≤ ENNReal.ofReal β →
       ∃ Ustar : R3 → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) Ustar (ball 0 1) ∧
         xNorm μ 2 D Ustar ≤ ENNReal.ofReal δ ∧
         EqOn (S.sol (cubeRad Ustar) b) Ustar (ball 0 1) ∧

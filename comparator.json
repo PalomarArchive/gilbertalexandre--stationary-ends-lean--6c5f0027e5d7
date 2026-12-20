@@ -6,7 +6,7 @@
     "StationaryEnds.Challenge.prescribed_moments_nut_obstruction",
     "StationaryEnds.Challenge.factorial_class_iff_analytic_radial_solution",
     "StationaryEnds.Challenge.quasilinear_elliptic_real_analyticity",
-    "StationaryEnds.Challenge.smooth_einstein_ernst_moments_factorial",
+    "StationaryEnds.Challenge.harmonic_ernst_analyticity_and_jet_bounds",
     "StationaryEnds.Challenge.origin_centering_and_chart_rigidity",
     "StationaryEnds.Challenge.completion_straightening_and_nested_ball_analyticity"
   ],

@@ -4,66 +4,30 @@ version: "v0.4"
 project:
   name: "StationaryEnds"
   description: >-
-    Lean 4 (v4.36.0) / Mathlib (v4.36.0) companion to "Stationary vacuum ends
-    and their multipole moments" (https://doi.org/10.5281/zenodo.25266611;
-    Hexagon 2612.03416). The paper proves three theorems for four-dimensional
-    strictly stationary vacuum ends outside a compact set: prescription and
-    classification of analytic ends by their Geroch-Hansen mass and current
-    multipole moments across positive, negative and zero mass (Theorem 1);
-    real-analytic conformal completion at spatial infinity from an
-    asymptotically flat radial chart without assuming nonzero mass (Theorem 2);
-    and equivalence of rest-space, conformal-orbit, spacetime-geodesic and
-    weighted completeness for |p| < 2 together with asymptotic flatness from
-    cubic volume growth (Theorem 3 and Appendix A). Seven flagship theorems in
-    Challenge.lean (imports only Mathlib; 3,541 library theorems
-    #guard_msgs-audited under propext, Classical.choice and Quot.sound)
-    establish: (1) unconditional 4D Ricci-flat realization
-    (prescribed_moments_4d_vacuum) of every factorial-class STF moment pair
-    (Mₙ, Jₙ) with J₀ = 0 and arbitrary real M₀ by an explicit C³ stationary
-    asymptotically flat Lorentzian metric g₄ with exact undilated moments
-    (Mₙ, Jₙ) via the covariant Geroch-Hansen recursion (proved in the library
-    equal to the iterative-STF eq. (1.5) recursion at 0), exact paper twist
-    sign F = -V⁻² ⋆_γ dω, rest-space ADM mass M₀, and compiled 4D vacuum
-    realizations of the Kerr moment lists (m > 0, a ≠ 0, ADM mass m) and
-    zero-mass orthogonal dipoles (M₀ = 0, M₁ ⊥ J₁, ADM mass 0); (2) the exact
-    Dirac-monopole NUT topological obstruction (prescribed_moments_nut_obstruction)
-    with +2J₀ monopole, outward flux tending to 8πJ₀, and no C¹ shift primitive
-    on any exterior region (proved for general monopole two-forms and for the
-    constructed J₀ ≠ 0 radial solutions); (3) the radial-gauge marked
-    classification biconditional (factorial_class_iff_analytic_radial_solution)
-    including Lemma 9 for every solution, unrestricted analytic uniqueness
-    without smallness, decaying shift uniqueness up to df, and flatness iff zero
-    moments; (4) quasilinear_elliptic_real_analyticity from scratch on R³ with
-    the nonlinear Schwarzschild potential witness u = m/(1 - m²|x|²); (5)
-    smooth_einstein_ernst_moments_factorial (Müller zum Hagen real-analyticity
-    for C^∞ solutions of the literal harmonic-coordinate 3D Einstein-Ernst
-    system and hyperboloid constraint, plus Cauchy-estimate factorial bounds for
-    rescaled interior Taylor coefficients of the physical Hansen potentials at
-    0 ∈ U, with flat Minkowski witness g = gi = I, Y = (0, 0, 1/2) and non-flat
-    harmonic-coordinate Schwarzschild witness of mass -m with Ric₀₀ ≠ 0); (6)
-    origin_centering_and_chart_rigidity (injectivity and unique origin centering
-    in every rank, O(3) × {±1} moment covariance and 4D Ricci pullback, and
-    asymptotic-chart rigidity); and (7)
-    completion_straightening_and_nested_ball_analyticity (Theorem 2 Sections
-    7-8 machinery: outgoing geodesic straightening eq. (8.1) with curved
-    witness, Lemma 14 radial gain, distributional Laplacian across the puncture,
-    Lipschitz extension and factored-pair uniqueness under ContinuousOn of both
-    forcing maps y ↦ Φ y (gᵢ y) (Wᵢ y) on the punctured ball, self-contained 3D
-    interior Schauder estimates, Morrey-Nirenberg X_j(D) product and
-    radial-average bounds, and nested-ball contraction to an interior
-    real-analytic fixed point on B_{1/2} for any abstract parameterized Poisson
-    solution operator DirichletSchauderB1 without an encoded boundary trace
-    condition, with nonlocal cubic witness). Supporting library modules outside
-    comparator.json also cover iterative-STF eq. (1.5) equivalence, Proposition
-    18 STF null-data bijection, curved eikonal contraction, Killing-field
-    asymptotic lemmas, Theorem 3(a) 1D ramp/weighted-completeness core, and
-    Section 9.2 / Appendix A conditional Riemannian comparison and dyadic
-    gluing interfaces.
+    Stationary vacuum spacetimes in four dimensions can have analytic ends
+    with vanishing mass and nonzero higher multipoles. In Lean the marked
+    germs are classified by their Geroch–Hansen mass and current tensors.
+    The image consists of factorially bounded symmetric trace-free pairs
+    with zero current monopole. The realization gives the signed ADM energy
+    and zero momentum on a constant-time slice. The Kerr metric realizes
+    the full Kerr list. At fixed nonzero mass the two canonical null data
+    sequences classify centered marked ends. The completion theorem
+    starts from the physical field equation and either of the two stated decay
+    conditions. It includes conformal extension of orbit isometries.
+    On a ball exterior with either orbit or rest completeness,
+    the vacuum equations give positive cubic volume growth and a normalized
+    analytic completion without a preliminary decay hypothesis.
+    On a stationary product with smooth extensions at a compact boundary,
+    vacuum in the exterior suffices for equivalence of orbit, rest and
+    spacetime geodesic completeness toward infinity. The two-sided equivalence for the rescaled metrics
+    v⁻ᵖγ holds for |p| < 2 and fails in general at and beyond either endpoint.
   authors:
-    - "Gilbert Alexandre"
+    - name: "Gilbert Alexandre"
+      orcid: "0009-0000-3969-6226"
   license: "Apache-2.0"
   responsible_maintainers:
-    - "Gilbert Alexandre"
+    - name: "Gilbert Alexandre"
+      orcid: "0009-0000-3969-6226"
 
 classification:
   arxiv: ["math.DG", "math-ph"]
@@ -72,72 +36,89 @@ classification:
 sources:
   - title: "Stationary vacuum ends and their multipole moments"
     authors:
-      - "Gilbert Alexandre"
+      - name: "Gilbert Alexandre"
+        orcid: "0009-0000-3969-6226"
     id: "https://doi.org/10.5281/zenodo.25266611"
     type: "paper"
-    location: "Sections 1-9 and Appendices A-B (Theorem 1 existence, NUT obstruction, radial-gauge marked classification, Müller zum Hagen analyticity with literal harmonic Ricci, origin centering, O(3) covariance, chart rigidity, Theorem 2 Sections 7-8 machinery, Proposition 18, and Appendix A)"
+    location: "Theorems 1–3, Corollary 4 and the volume growth theorem of Appendix A"
     relationship: "formalizes"
     note: >-
-      Preprint archived at Zenodo (https://doi.org/10.5281/zenodo.25266611) and
-      Hexagon 2612.03416 (https://hexagonmath.org/abs/2612.03416). The seven
-      flagship theorems in Challenge.lean formalize Theorem 1 marked existence
-      with exact undilated covariant Geroch-Hansen moments, exact paper twist
-      sign and rest-space ADM mass M₀ (with 4D vacuum realizations of the Kerr
-      and zero-mass dipole moment lists), the J₀ ≠ 0 NUT flux 8πJ₀ obstruction
-      (for general monopole two-forms and constructed radial ends), unrestricted
-      radial-gauge marked uniqueness and decaying shift uniqueness, quasilinear
-      elliptic real-analyticity, Müller zum Hagen real-analyticity for the
-      literal harmonic-coordinate Einstein-Ernst system plus interior rescaled
-      Taylor-coefficient factorial bounds (with Minkowski and non-flat
-      mass-(-m) Schwarzschild witnesses), origin centering, O(3) × {±1}
-      covariance and asymptotic-chart rigidity, and the Theorem 2 Sections 7-8
-      machinery (geodesic straightening eq. (8.1), Lemma 14 removable
-      singularity including ContinuousOn of both forcing maps in factored-pair
-      uniqueness, self-contained 3D interior Schauder estimates, and
-      Morrey-Nirenberg nested-ball contraction to an interior analytic fixed
-      point for an abstract parameterized Poisson solution operator
-      DirichletSchauderB1 without an encoded boundary trace). Remaining
-      hypotheses and unformalized parts are disclosed in README.md. The paper
-      author also maintains this formalization.
+      The manuscript also appears as Hexagon 2612.03416
+      (https://hexagonmath.org/abs/2612.03416). The first selected result
+      covers marked and centered classification. The seventh covers physical completion
+      and comparison, completeness in arbitrary product charts and analytic
+      completion and classification from physical completeness on a ball exterior.
+      The paper author maintains this formalization.
     license: "CC-BY-4.0"
     author_endorsement: "participated"
+  - title: "Multipole moments of stationary space-times"
+    authors: ["Richard O. Hansen"]
+    id: "https://doi.org/10.1063/1.1666501"
+    type: "paper"
+    location: "Pages 46–52, stationary mass and current multipole recursion (extending Geroch 1970)"
+    relationship: "background"
+    note: "Defines the covariant stationary multipole tensors whose factorial range and marked/centered classification are established in Theorem 1."
+  - title: "On the multipole expansion for stationary space-times"
+    authors: ["Robert Beig", "Walter Simon"]
+    id: "https://doi.org/10.1098/rspa.1981.0095"
+    type: "paper"
+    location: "Pages 335 and 338, Theorem 1"
+    relationship: "background"
+    note: "Proves analyticity at spatial infinity and moment determination for nonzero ADM mass; the present completion and classification also cover zero mass."
+  - title: "Calculation of, and bounds for, the multipole moments of stationary spacetimes"
+    authors: ["Thomas Bäckdahl", "Magnus Herberthson"]
+    id: "https://doi.org/10.1088/0264-9381/23/20/019"
+    type: "paper"
+    location: "Theorem 8 and page 6006"
+    relationship: "background"
+    note: "Proves necessary factorial bounds for stationary multipoles and poses sufficiency for general non-axisymmetric data including zero mass."
+  - title: "Stationary solutions and asymptotic flatness I"
+    authors: ["Martín Reiris"]
+    id: "https://doi.org/10.1088/0264-9381/31/15/155012"
+    type: "paper"
+    location: "Section 1.1, Definitions 1–2 and Remark after Corollary 1"
+    relationship: "background"
+    note: "Formulates stationary vacuum ends with complete Killing orbits and poses whether rest-space completeness implies asymptotic flatness without a prior positive lapse lower bound, addressed in Theorem 3(a)–(b)."
+  - title: "Stationary solutions and asymptotic flatness II"
+    authors: ["Martín Reiris"]
+    id: "https://doi.org/10.1088/0264-9381/31/15/155013"
+    type: "paper"
+    location: "Lemma 1, Proposition 3 and Theorem 3"
+    relationship: "background"
+    note: "Studies asymptotic flatness of complete reduced stationary vacuum ends on R^3 minus a ball via Euclidean annular limits; Theorem 3(b) and Corollary 4 pass to a normalized analytic completion and multipole classification on the unfilled exterior."
+  - title: "On Ricci curvature and volume growth in dimension three"
+    authors: ["Martín Reiris"]
+    id: "https://doi.org/10.4310/jdg/1421415565"
+    type: "paper"
+    location: "Theorem 1.1"
+    relationship: "background"
+    note: "Proves positive cubic volume growth on R^3 minus a ball under nonnegative Ricci curvature and quadratic curvature decay via torus cuts; Appendix A formalizes a self-contained all-order curvature-decay proof without external collapse or fibration machinery."
 
 related_formalizations: []
 
 status:
   scope: >-
-    Seven flagship theorems verified by 6-kernel lake comparator against
-    Challenge.lean (imports only Mathlib; 3,541 audited library theorems across
-    AxiomAudit1/2/3.lean): prescribed_moments_4d_vacuum (exact undilated
-    Geroch-Hansen moments (Mₙ, Jₙ), exact paper twist sign, rest-space ADM mass
-    M₀, 4D vacuum realizations of Kerr and zero-mass dipole moment lists),
-    prescribed_moments_nut_obstruction (+2J₀ monopole, 8πJ₀ flux, no C¹ shift
-    primitive for general monopole two-forms and constructed J₀ ≠ 0 ends),
-    factorial_class_iff_analytic_radial_solution (sharp radial-gauge
-    biconditional, Lemma 9 for every solution, unrestricted analytic uniqueness,
-    decaying shift uniqueness up to df, flatness iff zero moments),
-    quasilinear_elliptic_real_analyticity (from scratch on R³ with Schwarzschild
-    potential witness), smooth_einstein_ernst_moments_factorial (literal
-    harmonic-coordinate Ricci tensor and hyperboloid constraint, interior
-    rescaled Taylor-coefficient factorial bounds at 0 ∈ U, Minkowski and
-    non-flat mass-(-m) Schwarzschild witnesses),
-    origin_centering_and_chart_rigidity (general-rank centering, O(3) × {±1}
-    covariance, 4D Ricci pullback, asymptotic-chart rigidity), and
-    completion_straightening_and_nested_ball_analyticity (eq. (8.1) geodesic
-    straightening with curved witness, Lemma 14 radial gain, distributional
-    Laplacian across puncture, Lipschitz extension, factored-pair uniqueness
-    under ContinuousOn of both forcing maps y ↦ Φ y (gᵢ y) (Wᵢ y) on the
-    punctured ball, self-contained 3D interior Schauder, X_j(D) algebra and
-    radial-average bounds, and nested-ball contraction to an interior
-    real-analytic fixed point on B_{1/2} for any abstract parameterized Poisson
-    operator DirichletSchauderB1 without an encoded boundary trace, with
-    nonlocal cubic witness). Remaining hypotheses and unformalized parts
-    (time-slice ADM flux, general-end J₀ = 0 necessity and radial-gauge
-    reduction, harmonic-coordinate existence and C² → C^∞ bootstrap, boundary
-    trace / instantiation of DirichletSchauderB1 and C^{2,μ} uniqueness ball
-    for end-to-end Theorem 2, smooth angular variation family for Gauss
-    orthogonality, and Appendix A S³ singular homology, positive v_∞ > 0 proof
-    and cut-locus geometry) are itemized in README.md.
+    The classification includes four-dimensional tail isometries of completions in
+    arbitrary compact coordinates, a global time section, prescribed covariant
+    multipoles with no restriction on the mass, the NUT obstruction and explicit
+    examples. Bare isometries preserve the first nonzero rank. Centering
+    gives a unique differential and leaves the orthogonal action with time
+    and orientation signs. Theorem 2 uses a five-derivative radial or seven-derivative Cartesian
+    estimate. The proof recovers the twist from the four-metric and derives
+    analytic radial fields, a smooth cofinal chart,
+    its inverse, the orientation sign and the spacetime metric pullback.
+    A smooth shift gives a valid input to the classification theorem. A separate comparison proves
+    smooth conformal extension on one fixed neighborhood of the vertex. The boundary estimate for the
+    actual Dirichlet solution and its finite Hölder uniqueness are included.
+    Theorem 3(a) in arbitrary product charts needs no decay assumption.
+    Orbit completeness implies completeness for all powers |p| ≤ 2.
+    Signed Schwarzschild examples show sharpness of the reverse implication.
+    Theorem 3(b) gives the analytic spacetime chart with a normalized clock.
+    The Appendix A proof gives positive cubic volume growth. For stationary
+    solutions the limiting ratio is 4π/3 uniformly in the center. Corollary 4
+    classifies the original exterior with no prescribed filling.
+    The zero proof-hole counts refer to the library and Solution. The independent
+    Mathlib-only Challenge has 7 statement placeholders for Comparator.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -146,103 +127,81 @@ automation:
   methods:
     - method: "agent"
       models: ["GPT-6.3 Astra", "Gemini 4 Carbon", "Claude Opus 5.5"]
-      framework: "Claude Code / Codex / Antigravity"
-      tool_setup: "Multi-agent Lean 4 formalization with build-time sharded #guard_msgs in #print axioms (3,541 theorems across 3 shards), local six-kernel lake comparator --paranoid replay, and Palomar core_notation_audit verification"
-      cost:
-        wall_time: "5 days"
-        spend_usd: "subscription-based"
-        hardware: "Apple Silicon workstation + cloud API"
-      prompting_notes: "Originated from the author's unpublished philosophical work in the foundations of physics; models formulated the theorems, proofs, and Lean 4 formalization under independent blind-review and statement-fidelity audits."
-  spend_usd: "subscription-based"
+      framework: "Codex, Antigravity, Claude Code"
+      tool_setup: "Lean and Mathlib v4.36.0, guarded axiom prints, Comparator"
+      prompting_notes: >-
+        The manuscript records these three systems in the research and
+        initial verification. Codex agents using GPT-6.3 Astra drafted the revised
+        Mathlib-only comparison statements and proofs from the manuscript,
+        code and previous reviews. Lean checks the proofs. Comparator checks
+        the selected declarations against the independent statement file.
   notes: >-
-    All 3,541 exported theorems in StationaryEnds depend only on propext,
-    Classical.choice and Quot.sound (enforced at build time in AxiomAudit1/2/3).
-    All 7 Challenge statements pass six-kernel lake comparator --paranoid locally.
+    The author directed the revision. The record does not establish a
+    human line-by-line check of the statements or a per-model cost.
 
 fidelity:
   divergences: >-
-    (1) Challenge.lean defines Geroch-Hansen moments via the unprojected
-    covariant recursion ghMoment (one STF projection at 0 where g(0) = I);
-    equivalence at 0 with the literal step-by-step iterative-STF eq. (1.5)
-    recursion is proved in StationaryEnds.Theorem1Full4D
-    (ghTensorSTF_at_zero_eq_ghMoment). (2) The Kerr witness in item 1 is a 4D
-    vacuum realization of the Kerr multipole moment lists with ADM mass m
-    (geometric isometry to the Kerr metric is not asserted in the statement).
-    (3) ADM mass = M₀ is proved for the rest-space metric k = V⁻¹γ, not the
-    t = const induced slice metric k - V α ⊗ α. (4) Necessity of J₀ = 0 in
-    item 2 is proved for the constructed radial ends and for any two-form with
-    a Dirac monopole term, not for an arbitrary analytically completed end, and
-    item 3 classifies analytic radial-gauge solutions rather than arbitrary
-    spacetime germs. (5) Item 5 uses the literal harmonic-coordinate Ricci
-    tensor and hyperboloid constraint for C^∞ solutions; its second clause
-    bounds rescaled interior Taylor coefficients of the physical Hansen
-    potentials at 0 ∈ U via Cauchy estimates (not Geroch-Hansen moments at i),
-    its non-flat Schwarzschild witness carries the reflected mass -m branch in
-    the paper's Z_M sign convention, and existence of harmonic coordinates and
-    C² → C^∞ elliptic regularity are not formalized. (6) Item 7 formalizes the
-    Sections 7-8 machinery without assembling end-to-end Theorem 2: Gauss
-    orthogonality takes a smooth angular variation family with vanishing speed
-    variation; factored-pair uniqueness assumes ContinuousOn on the punctured
-    ball for both forcing maps y ↦ Φ y (gᵢ y) (Wᵢ y); and the nested-ball
-    contraction takes an abstract parameterized Poisson solution operator
-    DirichletSchauderB1 (which encodes smoothness, Δ_δ (sol f b) = f on B₁,
-    and Schauder/subtraction bounds in bnorm b, but does not encode a boundary
-    trace condition sol f b |_{∂B₁} = b or construct an inhabitant in Lean) to
-    produce an interior real-analytic fixed point on B_{1/2}. All n ≥ 1
-    interior Schauder and X_j(D) bounds are proved unconditionally from scratch.
-    (7) Supporting library modules for Theorem 3 and Appendix A take
-    PolarComparisonData and DyadicAnnularAtlas interfaces (with
-    cubic_volume_growth taking v_∞ > 0 as a premise) and omit S³ singular
-    homology and cut-locus geometry.
+    The marked isometry fixes the normalized stationary generator, origin
+    and frame. The centered classification allows arbitrary spacetime
+    isometries on tails, including time and orientation reversal. The input
+    has a global time section and analytic conformal completion.
+    The Kerr example is local to infinity, with arbitrary real mass and
+    spin parameter. Theorem 2 assumes Ricci flatness and
+    decay of the orbit metric, norm potential and exterior derivative of the
+    shift. It derives the normalized twist. The reversal of spatial
+    orientation under Kelvin inversion changes the coordinate twist sign.
+    Theorem 3(a) is proved in arbitrary product charts,
+    including geodesic completeness and the sharp range of conformal powers.
+    On a ball exterior the proof of Theorem 3(b) uses geodesic comparison,
+    a torus argument for positive cubic growth and a limiting chart
+    construction. The physical classification uses a smooth filling for
+    the orbit metric and lapse and the vacuum equation on a tail.
 
 review:
   status: "agent-reviewed"
-  reviewers:
-    - "GPT-6.3 Astra"
-    - "Gemini 4 Carbon"
-    - "Claude Opus 5.5"
   notes: >-
-    Verified by build-time sharded axiom audits (3,541 theorems), six-kernel
-    lake comparator --paranoid replay, and independent blind manuscript-vs-Lean
-    audits. No independent human specialist review has taken place yet.
+    Codex and Claude Opus 5.5 independently compared source snapshots with
+    the manuscript without the prior reports. These are source reviews.
+    Separate local checks cover compilation, declarations and allowed axioms.
+    No independent human verification is claimed.
 
 alignment:
   namespace: "StationaryEnds.Challenge"
   statements:
-    - source: "Theorem 1 existence, Proposition 11, Sections 5-6 (exact 4D vacuum realization, Kerr and dipole moment realizations)"
+    - source: "Theorem 1 and Proposition 11"
       lean: "StationaryEnds.Challenge.prescribed_moments_4d_vacuum"
-      module: "Challenge"
+      module: "Challenge / Solution"
       status: "proved"
-      note: "Exact undilated moments (Mₙ, Jₙ) via covariant Geroch-Hansen recursion (proved equal to iterative-STF eq. (1.5) at 0 in Theorem1Full4D), exact paper twist sign dα = -V⁻² ⋆ dω, 4D Ricci-flatness with literal matrix inverse, rest-space ADM mass M₀, and 4D vacuum realizations of Kerr (ADM mass m) and zero-mass orthogonal dipole (ADM mass 0) moment lists."
-    - source: "Theorem 1 NUT obstruction (J₀ ≠ 0, Section 6)"
+      note: "Four-dimensional Ricci flatness, arbitrary compact representatives, marked isometry iff moments agree, centered classification under bare spacetime isometries, exact range, the flat class, signed ADM slice energy, zero momentum, Kerr fields and moments, canonical null data with both parameter equations and a factorial bound at nonzero mass and arbitrary nonzero dipole pairs at zero mass."
+    - source: "Theorem 1, NUT obstruction"
       lean: "StationaryEnds.Challenge.prescribed_moments_nut_obstruction"
-      module: "Challenge"
-      status: "proved (for constructed ends and general monopole two-forms)"
-      note: "Exact +2J₀ Dirac monopole twist form, outward flux tending to 8πJ₀, and non-existence of any C¹ shift primitive on any exterior region."
-    - source: "Theorem 1 radial-gauge marked classification (Lemma 9, Proposition 11 uniqueness, decaying shift uniqueness, flatness)"
+      module: "Challenge / Solution"
+      status: "proved"
+      note: "Nonzero current monopole gives obstructing flux 8πJ₀ for the twist two-form."
+    - source: "Proposition 11 and the radial classification"
       lean: "StationaryEnds.Challenge.factorial_class_iff_analytic_radial_solution"
-      module: "Challenge"
-      status: "proved (radial-gauge solutions)"
-      note: "Sharp biconditional characterizing factorial class for analytic radial-gauge solutions, Lemma 9 for every solution, unrestricted analytic uniqueness on B_r without smallness, decaying shift uniqueness up to df, and flatness iff zero moments."
-    - source: "Friedman-Morrey / Müller zum Hagen quasilinear elliptic real-analyticity on R³"
+      module: "Challenge / Solution"
+      status: "proved"
+      note: "Factorial growth iff analytic radial solvability for STF data, with radial uniqueness."
+    - source: "Quasilinear elliptic analyticity"
       lean: "StationaryEnds.Challenge.quasilinear_elliptic_real_analyticity"
-      module: "Challenge"
+      module: "Challenge / Solution"
       status: "proved"
-      note: "Real-analyticity from scratch for C^∞ solutions of diagonal polynomial quasilinear elliptic systems ε-close (ε < 1) to the Laplacian, with nonlinear Schwarzschild potential witness u = m/(1 - m²|x|²)."
-    - source: "Müller zum Hagen real-analyticity for the literal harmonic-coordinate 3D Einstein-Ernst system and interior Taylor-coefficient factorial bounds"
-      lean: "StationaryEnds.Challenge.smooth_einstein_ernst_moments_factorial"
-      module: "Challenge"
-      status: "proved (C^∞ solutions in harmonic coordinates; interior Taylor jets at 0 ∈ U)"
-      note: "Literal Ricci tensor and hyperboloid constraint in harmonic coordinates imply real-analyticity and Cauchy-estimate factorial bounds for rescaled interior Taylor coefficients of the physical Hansen potentials at 0 ∈ U (not Geroch-Hansen moments at i), with explicit Minkowski (g = gi = I, Y = (0, 0, 1/2)) and non-flat harmonic-coordinate Schwarzschild of mass -m (Ric₀₀ ≠ 0 at (2m, 0, 0)) witnesses."
-    - source: "Theorem 1 origin centering (eq. 1.7), O(3) × {±1} covariance, 4D Ricci pullback, and asymptotic-chart rigidity"
+      note: "Interior analytic regularity for a polynomial system near the Euclidean principal symbol and vanishing higher Schwarzschild moments."
+    - source: "Harmonic-coordinate Einstein–Ernst equations"
+      lean: "StationaryEnds.Challenge.harmonic_ernst_analyticity_and_jet_bounds"
+      module: "Challenge / Solution"
+      status: "proved"
+      note: "Analyticity and bounds on rescaled jets from the literal Ricci tensor, with flat and non-flat witnesses."
+    - source: "Lemmas 6 and 7, centering and chart changes"
       lean: "StationaryEnds.Challenge.origin_centering_and_chart_rigidity"
-      module: "Challenge"
+      module: "Challenge / Solution"
       status: "proved"
-      note: "Injectivity and unique origin centering in every rank, O(3) × {±1} covariance preserving STF/factorial/J₀=0/centering, 4D Ricci pullback and signature invariance, and asymptotic-chart rigidity up to Euclidean motion."
-    - source: "Theorem 2 Sections 7-8 machinery (eq. (8.1) geodesic straightening, Lemma 14 removable singularity, 3D interior Schauder, Morrey-Nirenberg nested-ball contraction)"
+      note: "Analytic distance gauge, centering for a nonzero lowest rank even when the mass is zero, orthogonal covariance, Ricci pullbacks and asymptotic rigidity estimates."
+    - source: "Theorems 2 and 3, Lemmas 12 and 14"
       lean: "StationaryEnds.Challenge.completion_straightening_and_nested_ball_analyticity"
-      module: "Challenge"
-      status: "proved (Sections 7-8 components; nested-ball contraction conditional on abstract Poisson operator DirichletSchauderB1)"
-      note: "Outgoing geodesic straightening with unit speed, Gauss orthogonality, radial gauge and curved witness; Lemma 14 radial gain, distributional Laplacian across puncture, Lipschitz extension and factored-pair uniqueness (explicitly assuming ContinuousOn on the punctured ball for both forcing maps y ↦ Φ y (gᵢ y) (Wᵢ y)); self-contained 3D interior Schauder, X_j(D) D-independent algebra and norm-≤ 1 radial averages, and nested-ball contraction to an interior real-analytic fixed point on B_{1/2} for any abstract parameterized Poisson solution operator DirichletSchauderB1 (without an encoded boundary trace condition), with nonlocal cubic witness."
+      module: "Challenge / Solution"
+      status: "proved"
+      note: "From physical completeness to a normalized chart and a complete classification on the original exterior. Includes cubic growth, a fixed chart on all large annuli, the Euclidean volume ratio, equivalence of the radial equations, outgoing geodesics, sharpness at the excluded exponents, Schauder estimates with boundary trace, nested-ball analyticity and finite Hölder coincidence."
 
-acknowledgements: "Mathlib community, Lean FRO, and Palomar / Comparator tooling."
+acknowledgements: "Mathlib community, Lean FRO and Palomar / Comparator tooling."

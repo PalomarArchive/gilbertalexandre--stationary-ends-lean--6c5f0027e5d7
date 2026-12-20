@@ -71,7 +71,7 @@ public import StationaryEnds.Completion.PoissonSchauder
 public import StationaryEnds.Completion.NestedBallContraction
 
 /-!
-# Complete axiom audit (StationaryEnds, shard 3/3)
+# Complete axiom audit (StationaryEnds, shard 3)
 
 Every exported `theorem` and `lemma` in this library is checked with `#guard_msgs in #print axioms`
 to ensure it depends only on a subset of Lean's three standard axioms

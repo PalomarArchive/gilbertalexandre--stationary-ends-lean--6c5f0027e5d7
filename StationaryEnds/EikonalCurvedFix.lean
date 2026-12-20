@@ -1,14 +1,14 @@
 module
 
-public import StationaryEnds.FactoredContraction
+public import StationaryEnds.CurvedSpacetimeLift
 
 /-!
 # Lemma 6 for genuinely curved inverse metrics
 
 `EikonalData.Admissible` bounds the inverse metric by `‖h^{ab}‖ ≤ 1` in the weighted `ℓ¹` norm of
 `X₀`. Since the constant coefficient of `h^{aa}` is `1` (normal coordinates at `i`), this bound
-forces `h^{aa} = 1` identically and excludes every non-flat completion. This module replaces it by
-genuine slack around the identity.
+forces `h^{aa} = 1` identically and excludes the compact Schwarzschild metric. Here we allow
+slack around the identity.
 
 * `CurvedEikonalData`: eikonal data whose inverse metric satisfies
   `‖h^{ab} - δ^{ab}‖ ≤ 1/2` (`hI_close`) with constant term `δ^{ab}` (`hI_const`), together with the
@@ -18,11 +18,11 @@ genuine slack around the identity.
   on `eikBall`, with a unique fixed point there;
 * `curved_eikonal_pde`: at points where the data come from an analytic completion, the fixed point
   solves the genuine eikonal equation `|d(e^κ Ω)|²_{e^{2κ} h} = 4 e^κ Ω`;
-* **`curved_eikonal_schwarzschild_witness`**: the isotropic inverse metric
-  `h^{ab} = (1 + s/100) δ^{ab}` (`s = |x|²`; conformally flat with a non-constant factor, of the
-  isotropic Schwarzschild type `Φ(x) δ`, not the literal Schwarzschild completion) is not constant
-  (`h^{00} ≠ 1`, `h^{00}(x) = 1 + |x|²/100`), violates the flat bound `‖h^{00}‖ ≤ 1`, satisfies the
-  curved admissibility conditions, and the contraction applies to it.
+* **`curved_eikonal_schwarzschild_witness`**: the exact compact Schwarzschild metric of mass
+  `1/10` has inverse `h⁻¹ = (I - xxᵀ/100) / (1 - |x|²/100)`. This inverse is nonconstant, is
+  positive definite, fixes `x`, and is represented in the series algebra by a convergent
+  Neumann series. Both geometric identities hold for `Ω = |x|²`, `Q = 1`, `B = 0`. The fixed
+  point solves the eikonal PDE on the whole open quarter-cube for every small covector.
 -/
 
 @[expose] public section
@@ -324,104 +324,184 @@ theorem evalX_sElem_zero (x : Fin 3 → ℝ) : evalX (sElem 0) x = radS x := by
   rw [sElem, evalX_single, one_mul]
   simp [mono]
 
-/-- The isotropic curved inverse metric `h^{ab} = (1 + s/100) δ^{ab}`. -/
-noncomputable def curvedHI (a b : Fin 3) : XSpace 0 :=
-  if a = b then 1 + (1 / 100 : ℝ) • sElem 0 else 0
+open Matrix
 
-/-- **Curved eikonal data**: `Q = 1`, `B = 0`, `Ω = s`, `h^{ab} = (1 + s/100) δ^{ab}`. -/
+/-- The denominator perturbation in the compact inverse Schwarzschild metric, mass `1/10`. -/
+noncomputable def schwDenX : XSpace 0 := (-1 / 100 : ℝ) • sElem 0
+
+theorem schwDenX_small : ‖schwDenX‖ ≤ 1 / 50 := by
+  rw [schwDenX, norm_smul, Real.norm_eq_abs, abs_of_neg (by norm_num : (-1 / 100 : ℝ) < 0)]
+  linarith [norm_sElem_zero_le]
+
+theorem norm_xcoord_zero_le (a : Fin 3) : ‖xcoord 0 a‖ ≤ 2 := by
+  rw [xcoord, norm_single, abs_one, one_mul, ← idxWeight_one_ue a]
+  exact idxWeight_mono (Nat.zero_le 1) _
+
+/-- The power series representing `(I - xxᵀ/100)/(1 - s/100)`. -/
+noncomputable def curvedHI (a b : Fin 3) : XSpace 0 :=
+  invOnePlus schwDenX * (deltaX a b - (1 / 100 : ℝ) • (xcoord 0 a * xcoord 0 b))
+
+theorem norm_curvedHI_sub_le (a b : Fin 3) : ‖curvedHI a b - deltaX a b‖ ≤ 1 / 2 := by
+  have h := schwDenX_small.trans_lt (by norm_num : (1 / 50 : ℝ) < 1)
+  have hi : (1 - ‖schwDenX‖)⁻¹ ≤ 2 := by
+    rw [inv_le_iff_one_le_mul₀ (by linarith : 0 < 1 - ‖schwDenX‖)]
+    linarith [schwDenX_small]
+  have ha : ‖invOnePlus schwDenX - 1‖ ≤ 1 / 25 :=
+    (norm_invOnePlus_sub_one_le h).trans <| calc
+      ‖schwDenX‖ * (1 - ‖schwDenX‖)⁻¹ ≤ 1 / 50 * 2 :=
+        mul_le_mul schwDenX_small hi (by positivity) (by norm_num)
+      _ = 1 / 25 := by norm_num
+  have hb : ‖xcoord 0 a * xcoord 0 b‖ ≤ 4 :=
+    (norm_mul_le _ _).trans <| calc
+      ‖xcoord 0 a‖ * ‖xcoord 0 b‖ ≤ 2 * 2 :=
+        mul_le_mul (norm_xcoord_zero_le _) (norm_xcoord_zero_le _) (norm_nonneg _) (by norm_num)
+      _ = 4 := by norm_num
+  have he : curvedHI a b - deltaX a b =
+      (invOnePlus schwDenX - 1) * deltaX a b -
+        invOnePlus schwDenX * ((1 / 100 : ℝ) • (xcoord 0 a * xcoord 0 b)) := by
+    rw [curvedHI, mul_sub, sub_mul, one_mul]; abel
+  rw [he]
+  refine (norm_sub_le _ _).trans ((add_le_add (norm_mul_le _ _) (norm_mul_le _ _)).trans ?_)
+  rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 100)]
+  calc _ ≤ 1 / 25 * 1 + 2 * (1 / 100 * 4) :=
+          add_le_add (mul_le_mul ha (norm_deltaX_le _ _) (norm_nonneg _) (by norm_num))
+            (mul_le_mul ((norm_invOnePlus_le h).trans hi)
+              (mul_le_mul_of_nonneg_left hb (by norm_num)) (by positivity) (by norm_num))
+       _ ≤ (1 / 2 : ℝ) := by norm_num
+
+theorem evalX_curvedHI {x : Fin 3 → ℝ} (hx : InBox x) (a b : Fin 3) :
+    evalX (curvedHI a b) x = schwGinv (1 / 10) x a b := by
+  have h := schwDenX_small.trans_lt (by norm_num : (1 / 50 : ℝ) < 1)
+  have hδ : evalX (deltaX a b) x = (1 : Matrix (Fin 3) (Fin 3) ℝ) a b := by
+    rw [deltaX, Matrix.one_apply]
+    split_ifs <;> simp [evalX_one]
+  have hc (i : Fin 3) : evalX (xcoord 0 i) x = x i := by
+    rw [xcoord, evalX_single, one_mul, mono_ue]
+  rw [curvedHI, evalX_mul _ _ hx, evalX_invOnePlus h hx, evalX_sub _ _ hx, hδ, schwDenX,
+      evalX_smul _ _ hx, evalX_sElem_zero, evalX_smul _ _ hx, evalX_mul _ _ hx, hc, hc]
+  simp only [schwGinv, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul, vecMulVec_apply]
+  rw [show (1 / 10 : ℝ) ^ 2 = 1 / 100 by norm_num, neg_div, neg_mul, ← sub_eq_add_neg]
+
+/-- Curved data from the exact Schwarzschild compact metric. -/
 noncomputable def curvedEikonal : CurvedEikonalData where
   Q := 1
   B := fun _ => 0
   Ω := sElem 1
   hI := curvedHI
-  lowQ := by simpa using lowDeg_zero (p := 0) 2
-  lowB := fun _ => lowDeg_zero 2
-  lowΩ := fun m hm => by
-    simp only [sElem, coeff_single]
-    split_ifs with h
-    · subst h; simp [qDeg] at hm
-    · rfl
-  smallQ := by simp
-  smallB := fun _ => by simp
-  boundΩ := by rw [norm_sElem_one]; norm_num
-  hI_close := fun a b => by
-    unfold curvedHI deltaX
-    split_ifs
-    · rw [add_sub_cancel_left, norm_smul, Real.norm_eq_abs]
-      have := norm_sElem_zero_le
-      rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 100)]
-      nlinarith [norm_nonneg (sElem 0)]
-    · simp
+  lowQ := flatEikonal_admissible.lowQ
+  lowB := flatEikonal_admissible.lowB
+  lowΩ := flatEikonal_admissible.lowΩ
+  smallQ := flatEikonal_admissible.smallQ
+  smallB := flatEikonal_admissible.smallB
+  boundΩ := flatEikonal_admissible.boundΩ
+  hI_close := norm_curvedHI_sub_le
   hI_const := fun a b => by
-    unfold curvedHI
-    split_ifs
-    · rw [coeff_add, coeff_one_xspace, coeff_smul, sElem, coeff_single]
-      simp [Ne.symm sIdx_ne_zero]
-    · simp
+    rw [← evalX_zero_point, evalX_curvedHI inBox_zero]
+    simp [schwGinv, radS, Matrix.one_apply]
+
+theorem norm_curvedHI_gt_one : 1 < ‖curvedHI 0 0‖ := by
+  have hb : InBox ![0, 1 / 8, 0] := by
+    intro i; fin_cases i <;> norm_num
+  refine lt_of_lt_of_le ?_ (abs_evalX_le (curvedHI 0 0) hb)
+  rw [evalX_curvedHI hb]
+  norm_num [schwGinv, radS, dotProduct, vecMulVec_apply, Fin.sum_univ_three]
 
 theorem curvedHI_ne_one : curvedHI 0 0 ≠ 1 := by
   intro h
-  have := congrArg (fun f : XSpace 0 => coeff f ((0 : Fin 3 → ℕ), 1)) h
-  simp only [curvedHI, ↓reduceIte, coeff_add, coeff_one_xspace, coeff_smul, sElem,
-    coeff_single_self, sIdx_ne_zero] at this
-  norm_num at this
+  have := norm_curvedHI_gt_one
+  rw [h, norm_one] at this
+  exact lt_irrefl _ this
 
-theorem evalX_curvedHI {x : Fin 3 → ℝ} (hx : InBox x) :
-    evalX (curvedHI 0 0) x = 1 + radS x / 100 := by
-  simp only [curvedHI, ↓reduceIte]
-  rw [evalX_add _ _ hx, evalX_one, evalX_smul _ _ hx, evalX_sElem_zero]
-  ring
+/-- The compact Schwarzschild metric is positive definite throughout `m² s < 1`. -/
+theorem schwG_posDef {m : ℝ} {x : Fin 3 → ℝ} (hx : m ^ 2 * radS x < 1) :
+    (schwG m x).PosDef := by
+  refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ (fun u hu => ?_)
+  · rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial, schwG_transpose]
+  · have h : 0 < u ⬝ᵥ u :=
+      lt_of_le_of_ne (Finset.sum_nonneg fun i _ => mul_self_nonneg _)
+        (Ne.symm (mt dotProduct_self_eq_zero.mp hu))
+    rw [star_trivial, schwG_quad]
+    nlinarith [mul_pos (sub_pos.mpr hx) h, mul_nonneg (sq_nonneg m) (sq_nonneg (x ⬝ᵥ u))]
 
-/-- **Non-vacuity: a genuinely curved eikonal datum.** The isotropic inverse metric
-`h^{ab} = (1 + s/100) δ^{ab}` (of the isotropic Schwarzschild type `Φ(x) δ`) is not constant: `h^{00} ≠ 1` in `X₀` and
-`h^{00}(x) = 1 + |x|²/100` on the closed quarter-cube (so `h^{00}(x) ≠ 1` for `x ≠ 0`). It
-satisfies the curved admissibility conditions, while it violates the flat bound
-`‖h^{00}‖ ≤ 1`; Lemma 6 applies to it for every small differential `v`. -/
+theorem schwGinv_mulVec_self {m : ℝ} {x : Fin 3 → ℝ} (hx : m ^ 2 * radS x ≠ 1) :
+    schwGinv m x *ᵥ x = x := by
+  calc
+    _ = schwGinv m x *ᵥ (schwG m x *ᵥ x) := by rw [schwG_mulVec_self]
+    _ = x := by rw [mulVec_mulVec, mul_eq_one_comm.mp (schwG_mul_inv hx), one_mulVec]
+
+theorem curvedHI_radial {x : Fin 3 → ℝ} (hx : InBox x) (a : Fin 3) :
+    ∑ b, evalX (curvedHI a b) x * x b = x a := by
+  simp only [evalX_curvedHI hx]
+  have h : (1 / 10 : ℝ) ^ 2 * radS x < 1 := by linarith [radS_le x hx]
+  exact congrFun (schwGinv_mulVec_self h.ne) a
+
+/-- The identities relating the series coefficients to the completion in the given coordinates.
+They involve the inverse metric and the value and differential of the defining factor. -/
+def EikonalData.GeometricAt (D : EikonalData) (x : Fin 3 → ℝ) : Prop :=
+  (4 * evalX D.Ω x * evalX D.Q x = ∑ a : Fin 3, ∑ b : Fin 3,
+    evalX (D.hI a b) x * (pdiff (evalX D.Ω) x a * pdiff (evalX D.Ω) x b)) ∧
+  (∀ a : Fin 3, 1 / 2 * ∑ b : Fin 3, evalX (D.hI a b) x *
+    pdiff (evalX D.Ω) x b = x a + evalX (D.B a) x) ∧
+  (∀ a b : Fin 3, evalX (D.hI a b) x = evalX (D.hI b a) x)
+
+/-- The data have `Q = 1` and `B = 0` because the inverse metric fixes the radial vector. -/
+theorem curvedEikonal_geometric {x : Fin 3 → ℝ} (hx : ∀ i, |x i| < 1 / 4) :
+    curvedEikonal.toEikonalData.GeometricAt x := by
+  have hb := inBox_of_open hx
+  refine ⟨?_, fun a => ?_, fun a b => ?_⟩
+  · change 4 * evalX (sElem 1) x * evalX (1 : XSpace 0) x = ∑ a, ∑ b,
+      evalX (curvedHI a b) x *
+        (pdiff (evalX (sElem 1)) x a * pdiff (evalX (sElem 1)) x b)
+    have hs : ∀ a, ∑ b, evalX (curvedHI a b) x * (2 * x a * (2 * x b)) = 4 * x a ^ 2 := by
+      intro a
+      calc _ = ∑ b, 4 * x a * (evalX (curvedHI a b) x * x b) :=
+              Finset.sum_congr rfl fun _ _ => by ring
+           _ = 4 * x a ^ 2 := by rw [← Finset.mul_sum, curvedHI_radial hb]; ring
+    simp only [evalX_sElem, radS_eq_sum, evalX_one, pdiff_sElem hx, hs, mul_one, Finset.mul_sum]
+  · change 1 / 2 * ∑ b, evalX (curvedHI a b) x * pdiff (evalX (sElem 1)) x b =
+      x a + evalX (0 : XSpace 0) x
+    simp only [pdiff_sElem hx, evalX_zero_elem, add_zero]
+    calc _ = 1 / 2 * ∑ b, 2 * (evalX (curvedHI a b) x * x b) := by
+                congr 1
+                exact Finset.sum_congr rfl fun _ _ => by ring
+         _ = x a := by rw [← Finset.mul_sum, curvedHI_radial hb]; ring
+  · change evalX (curvedHI a b) x = evalX (curvedHI b a) x
+    rw [evalX_curvedHI hb, evalX_curvedHI hb]
+    simp [schwGinv, Matrix.one_apply, vecMulVec_apply, eq_comm, mul_comm]
+
+/-- The rescaled eikonal equation in coordinates, with inverse metric `H` before rescaling. -/
+def EikonalAt (Ω : (Fin 3 → ℝ) → ℝ) (H : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ)
+    (κ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : Prop :=
+  ∑ a, ∑ b, (Real.exp (-(2 * κ x)) * H x a b) *
+    (pdiff (fun y => Real.exp (κ y) * Ω y) x a * pdiff (fun y => Real.exp (κ y) * Ω y) x b) =
+      4 * (Real.exp (κ x) * Ω x)
+
+/-- **Curved non-vacuity for Lemma 6.** The compact metric is the same positive definite
+Schwarzschild metric as in the spacetime lift. Every small covector, including every nonzero
+one in the stated ball, occurs as the derivative of a genuine eikonal solution. -/
 theorem curved_eikonal_schwarzschild_witness :
     curvedEikonal.hI 0 0 ≠ 1 ∧ 1 < ‖curvedEikonal.hI 0 0‖ ∧
-      (∀ x : Fin 3 → ℝ, InBox x → evalX (curvedEikonal.hI 0 0) x = 1 + radS x / 100) ∧
-      (∀ x : Fin 3 → ℝ, InBox x → x ≠ 0 → evalX (curvedEikonal.hI 0 0) x ≠ 1) ∧
-      ∀ v : Fin 3 → ℝ, ∑ a : Fin 3, |v a| ≤ 1 / 8000 →
-        ∃! κ, κ ∈ eikBall ∧ curvedEikonal.eikMap v κ = κ := by
-  refine ⟨curvedHI_ne_one, ?_, fun x hx => evalX_curvedHI hx, fun x hx hx0 => ?_,
-    fun v hv => (curved_eikonal_contraction curvedEikonal hv).2⟩
-  · -- the coefficient at the constant monomial and at `s` both contribute to the norm
-    have h1 : (1 : ℝ) + 1 / 100 * idxWeight 0 ((0 : Fin 3 → ℕ), 1) ≤ ‖curvedHI 0 0‖ := by
-      have e : curvedHI 0 0 = single 0 0 1 + single 0 ((0 : Fin 3 → ℕ), 1) (1 / 100) := by
-        simp only [curvedHI, ↓reduceIte, one_def, sElem]
-        congr 1
-        refine XSpace.ext fun m => ?_
-        simp only [coeff_smul, coeff_single]
-        split_ifs <;> ring
-      rw [e, norm_eq_tsum]
-      have hs := summable_coeff (single 0 0 1 + single 0 ((0 : Fin 3 → ℕ), 1) (1 / 100))
-      have hsub := hs.sum_le_tsum ({0, ((0 : Fin 3 → ℕ), 1)} : Finset QIdx)
-        (fun m _ => mul_nonneg (abs_nonneg _) (idxWeight_pos 0 m).le)
-      rw [Finset.sum_pair (Ne.symm sIdx_ne_zero)] at hsub
-      have t0 : |coeff (single 0 0 1 + single 0 ((0 : Fin 3 → ℕ), 1) (1 / 100)) 0| *
-          idxWeight 0 0 = 1 := by
-        simp [coeff_single, Ne.symm sIdx_ne_zero, idxWeight_zero]
-      have t1 : |coeff (single 0 0 1 + single 0 ((0 : Fin 3 → ℕ), 1) (1 / 100))
-          ((0 : Fin 3 → ℕ), 1)| * idxWeight 0 ((0 : Fin 3 → ℕ), 1) =
-            1 / 100 * idxWeight 0 ((0 : Fin 3 → ℕ), 1) := by
-        simp [coeff_single]
-      rw [t0, t1] at hsub
-      exact hsub
-    have h2 : 0 < idxWeight 0 ((0 : Fin 3 → ℕ), 1) := idxWeight_pos 0 _
-    show 1 < ‖curvedHI 0 0‖
-    nlinarith
-  · rw [show curvedEikonal.hI 0 0 = curvedHI 0 0 from rfl, evalX_curvedHI hx]
-    have hr : 0 < radS x := by
-      rw [radS_eq_sum]
-      obtain ⟨i, hi⟩ := Function.ne_iff.mp hx0
-      have hi' : x i ≠ 0 := hi
-      have : 0 < x i ^ 2 := by positivity
-      have h0 : ∀ j, 0 ≤ x j ^ 2 := fun j => sq_nonneg _
-      calc 0 < x i ^ 2 := this
-        _ ≤ ∑ j : Fin 3, x j ^ 2 :=
-          Finset.single_le_sum (fun j _ => h0 j) (Finset.mem_univ i)
-    intro h
-    linarith
+    (∀ x : Fin 3 → ℝ, InBox x →
+      (schwG (1 / 10) x).PosDef ∧
+      (schwG (1 / 10) x * schwGinv (1 / 10) x = 1) ∧
+      (schwGinv (1 / 10) x *ᵥ x = x) ∧
+      ∀ a b, evalX (curvedEikonal.hI a b) x = schwGinv (1 / 10) x a b) ∧
+    (∀ x : Fin 3 → ℝ, (∀ i, |x i| < 1 / 4) → curvedEikonal.toEikonalData.GeometricAt x) ∧
+    ∀ v : Fin 3 → ℝ, ∑ a, |v a| ≤ 1 / 8000 → ∃! κ : XSpace 1,
+      κ ∈ eikBall ∧ curvedEikonal.eikMap v κ = κ ∧ evalX κ 0 = 0 ∧
+      (∀ a, HasDerivAt (fun t => evalX κ (Function.update 0 a t)) (v a) 0) ∧
+      ∀ x : Fin 3 → ℝ, (∀ i, |x i| < 1 / 4) →
+        AnalyticAt ℝ (evalX κ) x ∧ EikonalAt radS (schwGinv (1 / 10)) (evalX κ) x := by
+  refine ⟨curvedHI_ne_one, norm_curvedHI_gt_one, fun x hx => ?_,
+    fun _ hx => curvedEikonal_geometric hx, fun v hv => ?_⟩
+  · have h : (1 / 10 : ℝ) ^ 2 * radS x < 1 := by linarith [radS_le x hx]
+    exact ⟨schwG_posDef h, schwG_mul_inv h.ne, schwGinv_mulVec_self h.ne, evalX_curvedHI hx⟩
+  obtain ⟨κ, ⟨hκ, hf⟩, hu⟩ := (curved_eikonal_contraction curvedEikonal hv).2
+  refine ⟨κ, ⟨hκ, hf, EikonalData.evalX_fixed_zero hκ, EikonalData.hasDerivAt_fixed_zero hf,
+    fun x hx => ⟨analyticAt_evalX κ hx, ?_⟩⟩, fun κ' hκ' => hu κ' ⟨hκ'.1, hκ'.2.1⟩⟩
+  obtain ⟨hq, hb, hs⟩ := curvedEikonal_geometric hx
+  have he := curved_eikonal_pde hκ hf hx hq hb hs
+  simpa only [EikonalAt, curvedEikonal, evalX_curvedHI (inBox_of_open hx), evalX_sElem] using he
 
 end CurvedEikonal
 

@@ -1,130 +1,289 @@
 # StationaryEnds
 
-Lean 4 (`v4.36.0`) / Mathlib (`v4.36.0`) companion to *Stationary vacuum ends and their multipole moments* (manuscript `Stationary-Ends.tex`, <https://doi.org/10.5281/zenodo.25266611>). From a fresh checkout:
+Lean 4 and Mathlib v4.36.0 companion to [Stationary vacuum ends and their multipole moments](https://doi.org/10.5281/zenodo.25266611)
+([Hexagon 2612.03416](https://hexagonmath.org/abs/2612.03416)).
 
-```sh
+[Gilbert Alexandre](https://orcid.org/0009-0000-3969-6226) · [Metadata](formalization.yaml) · [Palomar submission portal](https://submit.palomar-registry.org/)
+
+## What is classified
+
+With the normalized stationary field, origin and frame marked, the complete
+invariant of an analytic end is the pair of Geroch–Hansen mass and current
+sequences. The range consists of symmetric trace-free tensors with a bound
+C Lⁿ n! and vanishing current monopole. There is no lower bound on the mass.
+
+Read `CompletedEnd.Valid` and `MarkedClassification` in
+[Challenge](Challenge.lean). A representative gives the physical orbit
+metric, lapse variable, shift and twist potential in a global time section,
+together with analytic compact data. The metric at the added point can
+be any positive definite matrix. A positively oriented orthonormal frame
+there identifies the multipole components. The proof recovers the limiting
+normalization of the potentials, Lorentz signature and the equivalence
+between vanishing four-dimensional curvature on a tail and vanishing
+moments. [PhysicalMoments](StationaryEnds/PhysicalMoments.lean) identifies
+the tensor recursion in that frame with the metric STF prescription.
+
+A marked isometry preserves the generator and the frame. The logarithmic
+change in defining function has zero first jet. For a bare isometry
+`CompletedEnd.Isometry`, the input only specifies smooth maps inverse
+to one another sufficiently far out, tending to the added points, with
+the pullback identity for the four-metric. The first theorem proves
+`CenteredClassification` for such maps. The first occupied multipole rank
+is invariant, and every nonflat germ has a unique centering differential.
+After centering, oriented and time-oriented equivalence is exactly
+agreement up to a rotation. With both signs free the spatial action is
+orthogonal, and the currents acquire the product of the time sign and
+the determinant. See [BareIsometry](StationaryEnds/BareIsometry.lean),
+[UnmarkedClassification](StationaryEnds/UnmarkedClassification.lean)
+and [PhysicalClassification](StationaryEnds/PhysicalClassification.lean).
+
+The same declaration constructs an end for each admissible list. It
+identifies the actual covariant moments and the STF Taylor tensors after
+undoing the construction's dilation. It proves the coordinate vacuum
+equations, signature, lapse and shift bounds, completeness toward infinity
+and fluxes. The induced metric on a constant-time slice includes the shift
+term. Its ADM energy tends to the mass monopole and all three linear
+momentum components tend to zero. [IntegrableCharges](StationaryEnds/VacuumEnd/IntegrableCharges.lean)
+proves that both iterated angular integrals exist on all sufficiently large
+spheres for the rest metric and every constant-time slice, including at
+zero mass. The examples include all pairs of nonzero dipoles with zero
+monopoles. For nonparallel dipoles, [DipoleSymmetry](StationaryEnds/DipoleSymmetry.lean)
+proves that every symmetry preserving both orientations is a time
+translation. Even a change of orientations cannot turn the potentials
+into a constant rotation of a static pair.
+[KerrSpacetime](StationaryEnds/Completion/KerrSpacetime.lean)
+identifies the Kerr metric on an exterior and proves regularity at the
+axis. The first statement specifies its compact coordinates and all
+moments for every real mass and spin parameter.
+
+For centered marked data at fixed nonzero mass, `NullClassification`
+also uses the two lists in Appendix B. [NullLists](StationaryEnds/Completion/NullLists.lean)
+takes covariant derivatives of the spin potential and trace-free Ricci
+tensor in the canonical conformal metric. The two STF lists determine the
+germ, and every factorially bounded pair with vanishing spin monopole occurs.
+`NullEquations` gives both changes of parameter and the forward and inverse
+series equations in the complete graded tensor algebra. `NullEstimate`
+bounds both lists, including the dependence on the absolute mass.
+[NullEquivariance](StationaryEnds/NullEquivariance.lean) also gives the
+analytic realization and covariance under frame changes.
+
+## Relation to the multipole problem
+
+[Geroch](https://doi.org/10.1063/1.1665427) defined the static multipoles.
+[Hansen](https://doi.org/10.1063/1.1666501) extended the recursion to the mass
+and angular momentum moments of stationary spacetimes. The uniqueness
+direction has a long history. Beig and Simon proved that the
+[static moments determine the geometry](https://projecteuclid.org/journals/communications-in-mathematical-physics/volume-78/issue-1/Proof-of-a-multipole-conjecture-due-to-Geroch/cmp/1103908502.pdf).
+For [stationary vacuum fields](https://doi.org/10.1098/rspa.1981.0095)
+they derived analyticity at spatial infinity and showed that the moments
+determine the expansion. [Kundu](https://doi.org/10.1063/1.525148)
+also established analyticity for stationary fields. The conformal factors
+in those proofs require a nonzero monopole. With the current monopole
+zero, this excludes the zero-mass case of Theorem 2 here.
+
+On the existence side, [Friedrich](https://arxiv.org/abs/gr-qc/0606133)
+characterized convergence for static vacuum fields in terms of null data.
+[Bäckdahl and Herberthson](https://arxiv.org/abs/gr-qc/0606115)
+proved a necessary convergence bound for stationary multipoles.
+[Bäckdahl](https://arxiv.org/abs/gr-qc/0612043) proved sufficiency in
+the axisymmetric stationary problem, and
+[Herberthson](https://arxiv.org/abs/0906.4247) proved the static case.
+[Aceña](https://arxiv.org/abs/0810.4256) gives a stationary expansion
+in terms of two sequences of null data, with nonzero mass in Theorem 1.1.
+`UniversalRadius` supplies a single radius constant for all growth bounds.
+It gives the Taylor sums and positivity throughout the corresponding ball.
+`NullProjectedJets` identifies the two canonical lists with iterated
+trace-free symmetrization after each covariant derivative.
+
+The first selected theorem starts directly from mass and current STF
+tensors. It constructs convergent solutions allowing general angular
+dependence and zero mass. For unmarked ends the classification also
+centers at the first nonzero tensor rank and tracks the residual frame and
+time-orientation choices. The factorial bound uses unscaled derivatives
+of the potentials. Dividing the rank n tensor by n! gives the corresponding
+Taylor convention.
+
+For the passage from completeness toward infinity to asymptotic flatness
+(Theorem 3, Corollary 4 and Appendix A), [Reiris, *Stationary solutions and
+asymptotic flatness I*](https://doi.org/10.1088/0264-9381/31/15/155012)
+(§1.1, after Corollary 1) noted that completeness of the conformal orbit
+metric can replace a prior positive lower bound on the lapse and asked
+whether asymptotic flatness follows from rest-space completeness without
+that lower bound. [Reiris, *II*](https://doi.org/10.1088/0264-9381/31/15/155013)
+analyzed the reduced orbit system directly via Euclidean annular limits, and
+[Reiris (2015)](https://doi.org/10.4310/jdg/1421415565) proved positive cubic
+volume growth on `ℝ³ \ B` under nonnegative Ricci curvature and quadratic
+curvature decay using torus level-set cuts. Here Theorem 3(a) proves the
+equivalence of conformal-orbit, rest-space and spacetime geodesic
+completeness toward infinity on arbitrary stationary products (together with
+the sharp rescaled-metric threshold `|p| < 2`) without topological or decay
+assumptions. On a ball exterior, `VacuumDerivatives` derives all-order
+curvature-derivative decay of the conformal orbit metric from the
+harmonic-map Bochner inequality (no priority is claimed for quadratic
+stationary curvature decay itself, where coverage of earlier curvature-decay
+literature is not exhaustive). Appendix A gives a self-contained proof of
+positive cubic volume growth and overlapping dyadic Euclidean annuli under
+those all-order curvature bounds without external collapse or fibration
+theorems, and Theorem 3(b) and Corollary 4 continue to a normalized analytic
+completion and the full multipole classification on the original unfilled
+exterior, including at zero mass.
+
+## Reading the selected proofs
+
+| Manuscript result | Lean declarations and modules |
+| --- | --- |
+| Theorem 1 | `prescribed_moments_4d_vacuum`, `MarkedClassification`, `CenteredClassification`, `NullClassification`, `PhysicalClassification`, `MarkedFlat`, `Theorem1Full4D`, `VacuumEnd/SliceCharges` |
+| NUT obstruction | `prescribed_moments_nut_obstruction` derives the flux 8πJ₀ from the twist two-form |
+| Radial classification | `factorial_class_iff_analytic_radial_solution`, `Theorem1Classification`, `RadialReduction` |
+| Analyticity for a polynomial elliptic system | `quasilinear_elliptic_real_analyticity` |
+| Harmonic-coordinate Einstein–Ernst equations | `harmonic_ernst_analyticity_and_jet_bounds` with rescaled derivative bounds and both signs of the Schwarzschild mass |
+| Choice of origin and frame | `origin_centering_and_chart_rigidity`, `EikonalGerms`, `EikonalDistance`, `MomentTranslation`, `OriginFrame`, `IntrinsicFrame`, `FrameComparison` |
+| Theorem 2 | `completion_straightening_and_nested_ball_analyticity`, especially its first two conclusions `PhysicalCompletion` and `SmoothComparison` |
+| Theorem 3(a) | `AtlasCompleteness`, `PhysicalCompleteness`, `PhysicalSharpness` in the same declaration |
+| Theorem 3(b) and Corollary 4 | `FullClassification` gives the normalized completion and classification on the original exterior |
+| Appendix A | `CubicGrowth` gives the volume limit, lower bounds for moving balls and a single smooth chart on all large annuli with decay at all orders |
+
+The [curved eikonal example](StationaryEnds/EikonalCurvedFix.lean) verifies
+the radial identity h⁻¹x = x. [CompletionComparison](StationaryEnds/CompletionComparison.lean)
+proves that a punctured orbit isometry of smooth compact metrics with C²
+defining factors extends smoothly across the added points. Its conformal
+multiplier equals one there. [NeighborhoodComparison](StationaryEnds/NeighborhoodComparison.lean)
+proves smoothness on a single neighborhood common to all derivative orders.
+[SchwarzschildHigher](StationaryEnds/EllipticRegularity/SchwarzschildHigher.lean)
+proves that every positive-rank STF moment of the radial potential vanishes. In [MarkedFlat](StationaryEnds/MarkedFlat.lean)
+the four-dimensional Riemann tensor vanishes on a tail exactly when all
+multipoles vanish.
+
+## Physical completion
+
+Theorem 2 takes a stationary four-metric with vanishing Ricci tensor.
+Write γ for the conformal orbit metric, v for the norm potential and α for
+the shift one-form. The exterior bounds are γ − I = Oₙ(R⁻³ᐟ²),
+v − 1 = Oₙ(R⁻¹) and dα = Oₙ₋₁(R⁻²). Take n = 5 in a radial chart with
+γy = y, or n = 7 for smooth γ in Cartesian coordinates.
+
+`PhysicalCompletion` recovers the normalized twist w, its signed differential
+equation and its Oₙ(R⁻¹) decay. [FiniteVacuum](StationaryEnds/Completion/FiniteVacuum.lean)
+proves `raw_iff_vacuumExterior`, relating these hypotheses to the manuscript's
+bounds on the Hansen fields. The conclusion gives a smooth cofinal chart
+and its inverse, analytic radial fields across the added point and the
+spacetime pullback. The proof derives a negative Jacobian determinant
+and the corresponding change of sign in the twist equation. In the radial
+case the chart is Kelvin inversion. For a smooth shift the pulled-back
+fields satisfy `CompletedEnd.Valid`, the input to the first theorem.
+
+The [Completion](StationaryEnds/Completion) directory contains the proof.
+
+* `VacuumExterior`, `GeodesicStraightening`, `KelvinEntry` and
+  `ExteriorSpacetime` connect the physical equations, the outgoing chart,
+  the punctured fields and the four-metric.
+* `SolvesDirichlet` requires continuity on the closed unit ball, the
+  boundary trace and the interior Poisson equation. `DirichletBall` and
+  `DirichletRegularity` supply a solver with the boundary Schauder bound.
+  In `NestedBallContraction`, `eqOn_of_dirichlet_small` compares two
+  solutions at finite C²,μ regularity. The analytic fixed point thus
+  agrees with the original solution under the stated smallness estimate.
+* `PuncturedCompletion`, `EinsteinErnstComparison` and `AnalyticEnd` apply
+  the estimates to the coupled physical system. `RecoveredMoments`
+  identifies the recovered moments of the constructed solutions.
+
+## Completeness and volume growth
+
+Theorem 3 asks for completeness equivalences on general manifolds and
+entry into the decay regime from completeness alone on a ball exterior.
+[PhysicalCompleteness](StationaryEnds/PhysicalCompleteness.lean) treats
+the weighted one-dimensional estimates. [VacuumCompleteness](StationaryEnds/Completeness/VacuumCompleteness.lean)
+proves equivalence of rest and orbit completeness on a smooth filled
+three-dimensional chart with the vacuum equations on the exterior.
+`PhysicalCompleteness` includes affine geodesics of the stationary
+spacetime for all initial events and velocities. The two-sided range
+for v⁻ᵖγ is |p| < 2. The forward implication includes both endpoints.
+[Sharpness](StationaryEnds/Completeness/Sharpness.lean) constructs
+Schwarzschild counterexamples to the converse for every |p| ≥ 2.
+
+[AtlasCompleteness](Solution.lean) gives the result on arbitrary stationary
+products with smooth local extensions at a compact boundary. Its inputs
+include an atlas with compatible metric and shift, a positive lapse and the
+four-dimensional vacuum equations in each chart. Completeness at infinity
+excludes escaping unit-speed curves of finite length. The proof treats
+both affine ends of a spacetime geodesic. At each finite endpoint the
+geodesic reaches the compact boundary or extends through the endpoint.
+See [ClosedSharpness](StationaryEnds/Completeness/ClosedSharpness.lean)
+and the preceding modules for the chart-independent argument.
+
+In the [Riemannian appendix](StationaryEnds/RiemannianAppendix), the
+comparison proof takes a smooth metric, the associated volume and the
+intrinsic length distance on a proper space in global three-dimensional
+coordinates. `LeviCivita` constructs the connection. `MinimizingReach`
+gives a minimizing geodesic between any two points. `VacuumDerivatives`
+derives curvature decay in the stationary exterior. The exterior
+Ricci sign and curvature decay are the inputs to
+[AppendixGrowth](StationaryEnds/RiemannianAppendix/AppendixGrowth.lean).
+Its `cubic_growth` proves positivity of the limiting volume ratio
+and two-sided cubic bounds. The proof constructs the comparison geometry
+from geodesic variations. If the limit were zero, conformal tori would
+admit short loops. [CalibrationDetection](StationaryEnds/RiemannianAppendix/CalibrationDetection.lean)
+proves period detection on the compact side. [SpinSurvival](StationaryEnds/RiemannianAppendix/SpinSurvival.lean)
+gives the complementary obstruction on the exterior side.
+
+For the ball exterior with a smooth filling, `PhysicalCompleteness`
+starts with the spacetime Ricci equation on a tail. Orbit completeness
+gives a finite volume on each ball and a positive limit of volume
+divided by the cube of the radius. The ball uses the coordinate path
+distance at cutoff zero. [IntrinsicBalls](StationaryEnds/Completion/IntrinsicBalls.lean)
+identifies that distance and the volume density with the metric ones.
+[BlowdownVacuumAnnuli](StationaryEnds/RiemannianAppendix/BlowdownVacuumAnnuli.lean)
+constructs exterior charts from this limit and the vacuum hypotheses.
+The conclusion includes an analytic completion, a positive clock scale
+fixed by the lapse at infinity and inverse spacetime charts with the
+orientation sign of inversion.
+
+[HarmonicChart](StationaryEnds/RiemannianAppendix/HarmonicChart.lean)
+uses the stationary orbit equations to obtain the Euclidean value 4π/3
+for the volume limit, uniformly over all centers. It constructs one
+smooth chart on the exterior with decay of the metric at every order.
+[RayCartesian](StationaryEnds/Completion/RayCartesian.lean) proves the
+equivalence of the orbit equations and the coupled radial equations,
+including convergence of the integral that recovers the metric.
+
+[ExteriorClassification](StationaryEnds/Completion/ExteriorClassification.lean)
+starts on a ball exterior with either orbit or rest completeness.
+Only the tail must be smooth and solve the vacuum equations. The
+proof constructs a filling and transfers the conclusion back to
+the original metric. The `FullClassification` clause classifies
+these ends by their centered moment pairs modulo rotations.
+All classes occur. Two ends admit an isometry preserving both
+orientations exactly when the classes agree. The zero class
+characterizes the Minkowski end. The arbitrary-atlas statement
+covers the completeness equivalences.
+
+## Reproducing the checks
+
+From this directory with the pinned toolchain and Comparator installed, run
+
+```fish
 lake exe cache get
-lake build --wfail StationaryEnds Solution    # the library and the proofs of the selected statements
-lake build Challenge                         # the Mathlib-only statement file (proofs are `sorry`)
-lake build AxiomAudit                        # `#guard_msgs` axiom audit of every library theorem
-lake comparator                              # checks Solution against Challenge (comparator.json)
+lake build --wfail
+lake build Challenge
+lake comparator --paranoid
 ```
 
-## The problem and the result
+The default build checks the library, Solution and the guarded axiom prints.
+The separate Mathlib-only [Challenge](Challenge.lean) contains seven statement
+placeholders as permitted by Palomar Policy v10. It is never imported by the
+proofs. [Comparator](comparator.json) compares each statement to its proof in
+[Solution](Solution.lean) and permits only `propext`, `Classical.choice` and
+`Quot.sound`. The sharded `AxiomAudit` modules check library exports. Solution
+checks its own exports. In the full source checkout, run
+`python3 -B ../../audit_lean_exports.py` after building to compare the guarded
+names with the Lean environment.
 
-A strictly stationary vacuum spacetime near spatial infinity can be written `-V(dt + α)² + V⁻¹γ` with `V → 1`, a twist potential `ω` (`dω` the dual of `V² dα`) and the Hansen potentials `Z = (Z_M, Z_J) = ((1 - V² - ω²)/(4V), ω/(2V))`. Geroch (1970) defined multipole moments of static fields by adjoining a point `i` at spatial infinity through a conformal completion and running an STF recursion there, and posed two conjectures: the moments determine the field, and every list obeying a suitable convergence condition occurs. Hansen (1974) extended the construction to stationary fields, giving two lists of symmetric trace-free (STF) tensors on `ℝ³`, the mass moments `Mₙ` and the current moments `Jₙ`. Beig and Simon (1980) proved that the moments determine a static field; Beig–Simon (1981) and Kundu (1981) proved analyticity of the stationary completion at nonzero mass, with proofs that divide the conformal factor by `M₀²`, and Simon–Beig (1983) constructed formal stationary expansions to arbitrary finite order. Müller zum Hagen (1970) proved real-analyticity of stationary vacuum solutions in harmonic coordinates, relying on the Friedman (1958) and Morrey (1958) analyticity theorems for nonlinear elliptic systems. Bäckdahl and Herberthson (2005, 2006) computed moments explicitly and, reducing the recursion along complex null geodesics, showed that a convergent harmonic generating series is necessary; sufficiency was proved for axisymmetric stationary data by Bäckdahl (2007) and for static data by Herberthson (2009). Friedrich (2007) and Aceña (2009) proved convergence of the null data expansions at space-like infinity (static, and stationary with `M₀ ≠ 0`). Asymptotic charts and Killing fields of asymptotically flat ends are rigid in the sense of Bartnik (1986) and Beig–Chruściel (1996); whether rest-space completeness already forces asymptotic flatness was raised by Reiris (2014).
+Lean 4.36 follows the constants used by each statement and compares their
+definitions recursively (`Lake.Check.Compare.loop`). The comparator's
+`definition_names` field lists definition holes. It is empty because the
+statement file supplies all its definitions.
 
-The manuscript proves three independent theorems for four-dimensional strictly stationary vacuum ends.
-
-* **Theorem 1** (`thm:moments`). For ends with an analytic conformal completion, two lists of real STF tensors are the Geroch–Hansen moments precisely when `J₀ = 0` and `|Mₙ| + |Jₙ| ≤ C Lⁿ n!` (eq. (1.6)). No symmetry is assumed and `M₀` may be positive, negative or zero; at zero mass a nonparallel pair of dipoles `(M₁, J₁)` with all other ranks zero occurs, with no axis of symmetry and no static counterpart. For every nonzero list there is a unique centered origin (eq. (1.7)), and centered lists modulo `SO(3)` classify the spacetime germs.
-* **Theorem 2** (`thm:completion`). A smooth end with an asymptotically flat radial chart has a real-analytic conformal completion, across zero mass.
-* **Theorem 3** (`thm:completeness`). Rest-space completeness, conformal orbit completeness and geodesic completeness are equivalent (sharp exponent range `|p| < 2`); on a spherical exterior they give asymptotic flatness and the radial chart, via a self-contained proof of cubic volume growth (Appendix A).
-
-The proofs work in radial geodesic gauge at `i`. In the inverted coordinates `x = y/|y|²` the compact metric `g = |x|⁴γ` (pulled back) satisfies `g(0) = I`, `∂g(0) = 0` and `g(x) x = x`, the compactified potentials are `u = Z/|x|`, and the moments are the STF parts of the Taylor tensors of `u_M`, `u_J` at `x = 0` (manuscript Lemma 9). One system of factored radial equations, solved by Banach contractions in a weighted `ℓ¹` space of power series in `x` and `s = |x|²` (quotient-binomial weights, flat Laplace inverse of norm `3/4`), both removes the point and constructs the end.
-
-## The selected statements
-
-`Challenge.lean` imports only Mathlib, stays under 850 lines, and states seven theorems (namespace `StationaryEnds.Challenge`) over proof-free definitions: STF tensors (`stf`, `stfProj`, `stfMul`), the factorial class `FactorialClass` (`‖Tₙ‖ ≤ C Lⁿ n!` for the Frobenius norm), Fréchet coordinate derivatives `pd` and `dd`, Taylor tensors at `0`, Christoffel symbols, Riemann and Ricci tensors of a coordinate metric field with an explicitly given inverse field, the covariant Geroch–Hansen recursion `ghTensor`/`ghMoment` of eq. (1.5), the radial-gauge predicates `IsRadialChart` and `IsRadialSolution`, the Kelvin lift `endMetric`, the paper-sign twist form, the ADM flux, Kerr and dipole moment lists, polynomial quasilinear operators, Hölder and Morrey–Nirenberg norms, and the Dirichlet-solver interface `DirichletSchauderB1`. `Solution.lean` repeats the definitions verbatim and proves each statement from the library; `comparator.json` lists the seven names with the axioms `propext`, `Quot.sound`, `Classical.choice`. Every derivative, inverse, square root, quotient and integral in the statements is taken where the statement itself provides the regularity, integrability or nondegeneracy (stated `ContDiff`/analyticity, `IsUnit`, positive definiteness, `V > 0`, `|y| > R_ext > 0`, `1 < r R_ext`).
-
-**Common vocabulary.** `IsRadialChart r g u_M u_J` says: on the cube `B_r = {max |xᵢ| < r}`, `u_M`, `u_J` and the entries of `g` are real-analytic; `g(0) = I`, `∂ₐg(0) = 0`; `g(x)` is symmetric and invertible with `g(x) x = x`. `IsRadialSolution` adds, with `s = |x|²`, `E = Σ xₐ∂ₐ`, `W = E g`, `p = u_M² + u_J²`, `Π = (p + E p)/(1 + 4sp)` and `H = du_M du_Mᵀ + du_J du_Jᵀ - 4s(1 + 4sp)⁻¹ v vᵀ` (`v = ½ dp`), the radial metric equation `(E - 1)W = -2(Π(s g - x xᵀ) + 2s 𝒦_g(H)) + ½ W g⁻¹ W` and the two Ernst equations `s Δ_g u = (4s(Π + s tr(g⁻¹H)) - ½ tr(g⁻¹W)) u`. The moments are `ghMoment g g⁻¹ u n = STF P_n(0)` for the recursion `P₀ = u`, `P₁ = ∇P₀`, `P_{n+1} = ∇P_n - aₙ S ⊗ P_{n-1}` (`aₙ = ½ n(2n - 1)`, `S` the trace-free Ricci tensor), projected once at the origin; the library proves (`ghTensorSTF_at_zero_eq_ghMoment`) that this equals the value at `0` of the iterative-STF recursion (1.5), which projects at every step. The Kelvin lift uses `x = y/|y|²`, `Σ = I - 2yyᵀ/|y|²`, `γ(y) = Σ g(x) Σ`, `Z(y) = |x| u(x)`, `V = (2(χ + Z_M))⁻¹` with `χ = √(¼ + Z_M² + Z_J²)`, `ω = 2V Z_J`, and `g₄(t, y) = -V(dt + α)² + V⁻¹γ`; the twist form has the paper sign `F_{ij} = -√(det γ) V⁻² Σₖₗ ε_{ijk} (γ⁻¹)ₖₗ ∂ₗω`. `IsVacuumEnd m g u_M u_J R_ext K α` says: `R_ext > 0`, `K ≥ 0`, `α` is `C³` on `|y| > R_ext`; at every `p = (t, y)` with `|y| > R_ext` the entries of `g₄` and of its literal inverse are `C³` near `p`, `Ric(g₄)(p) = 0`, `g₄(p)` is Lorentzian with `det g₄(p) < 0`, `V > 0`, `γ` is positive definite and `|g₄ - η| ≤ K/|y|` entrywise; `dα = F`, `α_y(y) = 0`, `‖α_y‖ ≤ K/|y|²`; `|y| Z_M → m`; the rest-space metric `k = V⁻¹γ = (1 + 2m/|y|)I + h` with `h` of class `C¹`, `|h| ≤ K/|y|²`, `‖Dh‖ ≤ K/|y|³`; and the ADM flux of `k` through `|y| = R` tends to `m`.
-
-1. **`prescribed_moments_4d_vacuum`** (Theorem 1 existence, Proposition 11, Sections 5–6). (i) For all STF sequences `M`, `J` of factorial class with `J₀ = 0` (any real `M₀`, including `0`) there are `r > 0`, an `IsRadialChart r g u_M u_J` whose Geroch–Hansen moments and STF Taylor tensors are exactly `(Mₙ, Jₙ)`, and `R_ext`, `K`, `α` with `1 < r R_ext` and `IsVacuumEnd M₀ g u_M u_J R_ext K α`. (ii) For `m > 0`, `a ≠ 0` the Kerr lists `Mₙ + iJₙ = m(2n - 1)!!(ia)ⁿ STF(e₂^{⊗n})` are STF, of factorial class, with `M₀ = m`, `J₀ = 0`, `M₁ = 0`, `J₁ ≠ 0`, and have a four-dimensional vacuum realization as in (i) with ADM mass `m` and `u_M ≠ 0`, `u_J ≠ 0`. (iii) For nonzero orthogonal `v, w ∈ ℝ³` the lists with `M₁ = v`, `J₁ = w` and every other rank zero (no axis of symmetry) are realized as in (i) with ADM mass `0` and `u_M ≠ 0`, `u_J ≠ 0`.
-2. **`prescribed_moments_nut_obstruction`** (Theorem 1, `J₀ = 0` is necessary; Section 6). (i) If `|F(y)(u, v) - c⟨y, u × v⟩/|y|³| ≤ K|y|⁻³‖u‖‖v‖` on `|y| > R₀` with `c ≠ 0` (`F` not assumed bilinear or closed), no `C¹` one-form there has `dα = F`. (ii) For factorial-class STF sequences with `J₀ ≠ 0` there are `r > 0`, an `IsRadialSolution` on `B_r` with moments exactly `(Mₙ, Jₙ)`, `R_ext` with `1 < r R_ext` and `K ≥ 0` such that on `|y| > R_ext`: `V > 0`, `γ` is positive definite, `F_{ij}` is `C¹` and closed; `F` is `2J₀` times the Dirac monopole up to `K|y|⁻³‖u‖‖v‖`; the flux `∫₀^π ∫₀^{2π} F_σ(σ_θ, σ_φ) dφ dθ` through `|y| = R` tends to `8πJ₀`; and no exterior region `|y| > R₀ ≥ R_ext` carries a `C¹` shift with `dα = F`.
-3. **`factorial_class_iff_analytic_radial_solution`** (Theorem 1, marked classification). (i) `(M, J)` is of factorial class iff it is the moment pair of an `IsRadialSolution` on some `B_r`; (ii) the moments of every solution are its STF Taylor tensors; (iii) two solutions on the same `B_r` with equal moments coincide there (no smallness); (iv) two `C¹` shifts with equal `dα`, `‖α₁ - α₂‖ ≤ K/|y|²` and `‖Dα₁ - Dα₂‖ ≤ K/|y|³` differ by `df` with `|f| ≤ K/|y|`; (v) all moments vanish iff the germ is flat.
-4. **`quasilinear_elliptic_real_analyticity`** (Friedman–Morrey; Müller zum Hagen). (i) A `C^∞` solution on an open `U ⊆ ℝ³` of a diagonal system `Σᵢⱼ aⁱʲ(x, u) ∂ᵢ∂ⱼ u_α = F_α(x, u, ∂u)` with polynomial `a`, `F` and `Σᵢⱼ (aⁱʲ - δⁱʲ)² ≤ ε² < 1` along `u` is real-analytic on `U`. (ii) Witness: `u = m/(1 - m²|x|²)` solves `Δu = 8u³ - 2mu²` on `|x| < 1/(|m| + 1)`, is analytic there, and has factorial-class STF Taylor tensors with monopole `m`.
-5. **`smooth_einstein_ernst_moments_factorial`** (Müller zum Hagen with the literal Ricci tensor). `IsLiteralEinsteinErnst U g gi Y`: `U` open; `g`, `gi`, `Y = (Z_M, Z_J, χ)` are `C^∞` on `U`; `g gi = I`, `g` symmetric, harmonic coordinates `gⁱʲ Γᶜᵢⱼ = 0`, `Ric(g) = T(Y)` with `T_ij = 2(∂ᵢZ_M ∂ⱼZ_M + ∂ᵢZ_J ∂ⱼZ_J - ∂ᵢχ ∂ⱼχ)`, `Δ_g Y = 2λY` with `λ = gⁱʲTᵢⱼ`, and `⟨Y, Y⟩_{2,1} = -¼`. (i) Every solution with `g` positive definite is real-analytic on `U`, and if `0 ∈ U` then rescaled STF Taylor tensors of `Y₀, Y₁` at the interior point `0` (`STF ∂ⁿ Y₀,₁(0) = ρⁿ⁺¹(Mₙ, Jₙ)`, `ρ > 0`) are of factorial class (interior Cauchy estimates, not Geroch–Hansen moments at spatial infinity `i`). (ii) Minkowski: `g = gi = I`, `Y = (0, 0, ½)` on `ℝ³`. (iii) Non-flat: for `m > 0` the harmonic-coordinate negative-mass (`-m`) Schwarzschild branch `γ = (1 - m²/R²)δ + m² y yᵀ/R⁴`, `Z_M = -mR/(R² - m²)` on `R > m`, with `γ` positive definite and `Ric₀₀(γ) ≠ 0` at `(2m, 0, 0)`.
-6. **`origin_centering_and_chart_rigidity`** (Theorem 1, eq. (1.7); asymptotic-chart rigidity). (i) For STF `(M, J) ≠ (0, 0)` of rank `ℓ` the shift map `v ↦ (v⋆M, v⋆J)` is injective and, for `a ≠ 0`, exactly one `v` centers any rank-`(ℓ + 1)` data, at every mass. (ii) `O(3) × {±1}` (`Mₙ ↦ O·Mₙ`, `Jₙ ↦ ε det O · O·Jₙ`) preserves STF, factorial class, `J₀ = 0` and centering. (iii) For invertible `A` and a `C³` field `G` of symmetric invertible `4 × 4` matrices, `Ric(Aᵀ G(A·) A)(p) = Aᵀ Ric(G)(Ap) A`, and Lorentzian signature is preserved. (iv) Chart rigidity: a transition `F` between two charts with `γ - I, γ' - I = O(|y|⁻²)` (`F`, `DF` differentiable on `|y| ≥ R₀ > 0`, `|F(y)| ≥ c₀|y|`, `‖D²F‖ = O(|y|⁻³)`, `DFᵀ γ'(F) DF = γ`) is `Oy + c + O(|y|⁻¹)` with `O` orthogonal, and exactly `Oy + c` far out along every ray satisfying the linearized radial inequality.
-7. **`completion_straightening_and_nested_ball_analyticity`** (Theorem 2 machinery, Sections 7–8). (i) Outgoing geodesic straightening (`eq:straighten`) for a Levi-Civita connection with `γ - I = O(|y|^{-3/2})`, `Γ = O(|y|^{-5/2})`, `DΓ = O(|y|^{-7/2})`: a `C²` unit-speed geodesic `Rn + w(R)` with `‖w‖ ≤ 64C R^{-1/2}`, `‖w'‖ ≤ 64C R^{-3/2}`, unique in that weighted ball; Gauss orthogonality for a variation field with vanishing speed variation; the radial-gauge identity `γ(An, Az) = ⟨n, z⟩`; witness `γ = (1 + |y|⁻²)I` with `Γ(y)(y, y) ≠ 0`. (ii) Lemma 14 on the punctured ball: radial Euler integration with quadratic gain, the distributional Laplacian across the puncture, Lipschitz extension, and uniqueness of factored pairs under a contraction `κ ≤ ⅓` assuming both `y ↦ Φ(y, gᵢ y, Wᵢ y)` are continuous on the punctured ball. (iii) For `0 < μ < 1`: the interior Schauder estimate; the Morrey–Nirenberg product and radial-average bounds; and, for every abstract parameterized Poisson operator `DirichletSchauderB1 μ` (which encodes `Δ(sol f b) = f` on `B₁` and the `n = 0` `C^{2,μ}` bound without encoding a boundary trace condition `sol f b|_{∂B₁} = b`, and is not instantiated in Lean), the nested-ball contraction `U ↦ P(F(U), b)` has a unique interior fixed point in its `X₂(D)`-ball solving `ΔU = F(U)` on `B₁` and real-analytic on `B_{1/2}`, with the cubic witness `F(U) = (E + 1)⁻¹(U³)`, `K = 192`.
-
-For the six-kernel check (`Lean default`, `Lean paranoid`, `lean4lean`, `con-leche`, `nanoda`, `con-ron`) copy `comparator.json` to a temporary config, replace `"enable_nanoda": true` by `"external_kernels": {"nanoda": ["<prefix>/bin/nanoda_bin"], "con-ron": ["<prefix>/bin/con-ron"]}` with `<prefix>` from `lean --print-prefix` (the two keys cannot be combined), and run `lake comparator --config <file> --paranoid`.
-
-## The library
-
-Every one of the 3541 exported `theorem` declarations of the library depends only on `propext`, `Classical.choice` and `Quot.sound` (or a subset). There is no `sorry`, no `native_decide` / `Lean.ofReduceBool` and no custom `axiom`. `StationaryEnds/AxiomAudit1.lean` (1400 theorems), `AxiomAudit2.lean` (1400) and `AxiomAudit3.lean` (741), imported by `StationaryEnds/AxiomAudit.lean`, wrap `#print axioms` in `#guard_msgs` for all 3541 theorems, so the build fails if any axiom footprint changes. This companion supersedes the scope summary in the Provenance paragraph of the v1 manuscript.
-
-| Module | Content |
-|---|---|
-| `STF` | Tensors `Tensor n` on `ℝ³`, the orthogonal STF projection `stfProj`, the STF product `stfMul` (`‖stfMul a b‖ ≤ ‖a‖‖b‖`, commutativity, associativity), graded `ℓ¹` convolution (`l1_norm_gmul_le`) and the projected Leibniz rule |
-| `Normalization` | `O(3)` acting by isometric STF algebra automorphisms (`rot_stf_equivariance`), linearity and mass-reflection equivariance of the Geroch–Hansen recursion, factorial class under scalings and rotations, Hilbert–Schmidt versus max-norm equivalence |
-| `QuotientBinomial` | Lemma 5: weights `qWeight p n j = (n+1)^p/C(n,j)` with Vandermonde submultiplicativity, derivative costs, Euler inverse bounds, `Δ(s^j P) = 2j(2ℓ+2j+1)s^{j-1}P + s^jΔP`, lift ratios `3/4`, `8/15`, `≤ 25/48`, defects `< 1/4`, Neumann sum `≤ 25/36` |
-| `QuotientBanach` | The weighted `ℓ¹` Banach algebra `XSpace p` on monomials `x^α s^j`, Cartesian derivatives, the flat Laplace right inverse `lapInv` of norm exactly `3/4` with `s`-divisible output, analytic evaluation `evalX` on the quarter-cube |
-| `TaylorJets` | `evalX g` has the power series `jetSeries g` on the ball of radius `1/8`, so library jets are iterated Fréchet derivatives at `0` |
-| `HarmonicSeries` | STF harmonic polynomials, jets at `0` and their invariance modulo `s` (Lemma 9), harmonic potentials with prescribed factorial-class jets, and general-rank injectivity of the centering map (`unique_origin_centering_general_rank`) via a Fischer decomposition |
-| `RadialGauge` | Ernst hyperboloid pullback, factored radial metric algebra of Lemma 10, zero-Ricci Hansen collapse (`hansenSeq_zero_ricci`), zero-mass origin centering (`unique_origin_centering`) |
-| `FactoredContraction` | Neumann inverse and exponential in `XSpace`, the Lemma 6 eikonal contraction, the Lemma 7 conformal moment variation, and the Proposition 11 outer contraction for any forcing with the Lemma 10 bounds |
-| `InnerContraction` | Lemma 10: the inner factored-metric map is a `1/2`-contraction, the resulting forcing has explicit bounds (`δ₀ = 10⁻¹³`), so `prescribed_moments_einsteinErnst` holds unconditionally; radial constraint and radial metric equation after evaluation |
-| `EvaluatedEinsteinErnst` | The evaluated metric `gEv` (inverse, symmetry, `g y = y`, `g(0) = I`, `∂g(0) = 0`), the radial metric equation and the covariant Ernst equations on the quarter-cube |
-| `FunctionSurface` | Function-level forms: `IsPrescribedEndF` (`prescribed_moments_function_level`), harmonic potentials, Laplace inverse, eikonal gauge, tensor centering (`unique_origin_centering_tensor`), Kerr and dipole witnesses |
-| `NullDataConvergence` | Appendix B majorants, compositional inverse by a `1/3`-contraction, low-order null data, all-rank Kerr moments (`factorialClass_kerr`, `kerr_centered`) |
-| `NullDataBijection` | Proposition 18 over commutative algebras: forward map `F ↦ ((2F'² - FF'')F⁻⁶) ∘ s⁻¹` and reverse map mutually inverse, convergent in both directions (`prop_null_bijection`) |
-| `STFAlgebra` | The graded `ℓ¹` STF Banach algebra `STFAlg` (`banach_algebra`) with grading automorphisms |
-| `STFNullComplete` | Proposition 18 completed: square roots, the pair maps `(M, J) ↦ (φ, ℛ)` and back, mutually inverse and factorial-class preserving, rank preservation over `STFAlg` (`prop_null_stf_complete`), Kerr witness |
-| `Recurrence`, `Inversion` | The `(M3)` formal recurrence and the `(M4)` Ricci inversion `-(A''/A) = (2F'² - FF'')/F⁶`, with the Kerr ray invariant `4a²` |
-| `OrbitConservation` | Flat-base conservation law `eq:cons` and hyperboloid identities |
-| `CurvedConservation` | Levi-Civita calculus of `C¹` metric fields, the curved divergence identity `div_γ(T - ½λγ) = 2B(Δ_γY, ∂Y)`, the conservation law, and the radial Jacobi identity `g R_end = -½(W + EW) + ¼Wg⁻¹W` |
-| `OrbitEquations` | Section 5 in the radial gauge: `𝒦` algebra, closure of Proposition 8, Ernst stress along curves, mod-`s` collapse of Lemma 9 and the Hansen collapse (`hansen_collapse`) |
-| `Bianchi` | Riemann, Ricci, scalar and Einstein tensors of `C³` coordinate metrics (`MetricC3`) in any dimension, Ricci symmetry and the contracted Bianchi identity |
-| `ConformalCurvature` | Christoffel symbols, Laplacian, divergence and Ricci tensor under `γ = cg`; vanishing of the three-dimensional Weyl tensor |
-| `BianchiAndClosure` | Proposition 8: `g R(·, X)X = 𝒦(Ric)`, radial closure of residuals, the sigma-model Ernst stress, and `Ric_γ = T` for the evaluated solution (`prescribed_moments_ricci_ernst`) |
-| `DiffeoCurvature` | Diffeomorphism covariance of Christoffel symbols, Ricci tensor and Laplacian; Kelvin inversion and the exterior Einstein–Ernst system on `|y| > 4` (`exterior_einstein_ernst`) |
-| `TwistAndMonopole` | Jacobi's formula `∂ det γ = det γ tr(γ⁻¹∂γ)`, the twist form `twistComp` and its jet at a normal point |
-| `FourDRicci` | The Kaluza–Klein identity `Ric₄(-V(dt + α)² + V⁻¹γ) = 0` wherever the 3D Einstein–Ernst system holds and `dα = F` (`ricci4D_stationaryMetric_eq_zero`), `dF = 0` (`twistForm_closed`), and their application on the physical exterior |
-| `CurvedSpacetimeLift` | Kaluza–Klein reconstruction `V`, `ω` from `Z`, the stationary metric with explicit inverse and Lorentzian signature, the exact radial-gauge Schwarzschild solution, Kelvin potentials and metrics, and `exterior_spacetime_assembly` |
-| `VacuumEnd/ScaledTwist` | The twist form in scaled Kelvin variables `y = μ⁻¹z`, jointly smooth across `μ = 0`; integral factorization `u(x) = u(0) + h(x)x` (`divQuot`) when `u_J(0) = 0` |
-| `VacuumEnd/PhysicalTwist` | The physical twist form `twistFormE3` on Euclidean `ℝ³`, positivity of the compact metric near `0`, decay and closedness packaged as `ScaledClosedForm` |
-| `VacuumEnd/CompactPrimitive` | The radial shift primitive with compact parameter interval: a `C³` one-form with `dα = F`, `α_y(y) = 0`, `‖α_y‖ ≤ K‖y‖⁻²` (`exists_C3_shift_primitive`) |
-| `VacuumEnd/TwistAsymptotics` | `‖F‖ ≤ K‖y‖⁻³` for `J₀ = 0`, and `F = -2u_J(0)` times the Dirac monopole up to `O(‖y‖⁻³)` (`twistForm_monopole`) |
-| `VacuumEndComplete` | Positive definiteness of the exterior metric, the `C³` shift for `J₀ = 0`, `prescribed_moments_4d_vacuum`, `prescribed_moments_nut_obstruction`, and the four-dimensional Kerr and zero-mass dipole witnesses |
-| `ShiftPrimitive` | Eq. (6.2): the exterior radial homotopy of a closed two-form with `‖F‖ ≤ K‖y‖⁻³`, `‖DF‖ ≤ K‖y‖⁻⁴` gives `dα = F`, `α_y(y) = 0`, `‖α_y‖ ≤ K‖y‖⁻²` (`exists_shift_primitive`) |
-| `NutObstruction` | Exact forms have zero flux, the Dirac monopole has flux `4πc`, so `c ≠ 0` times the monopole plus `O(‖y‖⁻³)` has no `C¹` primitive (`nut_flux_obstruction`) |
-| `ExteriorRigidity` | Escaping flows, radial Gronwall uniqueness of ray differences (`radial_gronwall_uniqueness`), and Killing-algebra rigidity: bounded Killing fields have no Lorentz-skew part, tail-timelike ones no rotation part |
-| `AsymptoticChart` | Chart Step 1 (`chart_step_one`), orthogonal matrix representation, the composition with Step 2 (`chart_uniqueness_chain`), the ADM flux limit for `k = (1 + 2M₀/‖y‖)δ + h` (`adm_flux_limit`) and witnesses |
-| `PhysicalCompleteness` | Lemma 15: the logarithmic ramp `rampF` with energy `log(b/a)/4 + 3`, lapse oscillation bounds, subcritical `0 ≤ p < 2` integral bounds and divergence at `p = 2` |
-| `Theorem1Complete` | `thm_moments_complete` (prescribed moments with fixed-point uniqueness in the `δ₀`-ball, centering in every occupied rank, null data, Section 6 package) and the compact Kerr and dipole witnesses |
-| `Theorem1Unified` | `theorem1_4d_realization_and_nut`, `theorem1_iff_converse` (factorial class ⇔ analytic radial fixed point, Müller zum Hagen converse, fixed-point uniqueness, chart uniqueness, radial uniqueness) and `theorem1_witnesses` |
-| `EllipticRegularity` | Aggregator of the subtree below |
-| `EllipticRegularity/CauchyEstimates` | Uniform Cauchy estimates on a ball give analyticity (`analyticOnNhd_of_iteratedFDeriv_bound`); the converse estimate at an analytic point |
-| `EllipticRegularity/Caccioppoli` | Interior `L²` Hessian estimate for non-divergence operators `ε`-close to the Laplacian (`interior_hessian_estimate`) |
-| `EllipticRegularity/Sobolev` | `H²(ℝ³) ↪ L^∞` for smooth compactly supported functions via Fourier inversion (`sobolev_sq_le`) |
-| `EllipticRegularity/Bootstrap` | Localized Sobolev bound, iterated coordinate derivatives `ddl` and their relation to `iteratedFDeriv` |
-| `EllipticRegularity/FriedmanRecursion` | Friedman's shrinking-ball recursion `friedman_bound` |
-| `EllipticRegularity/Analyticity` | Friedman–Morrey analyticity for constant-coefficient elliptic operators; smooth harmonic functions are analytic |
-| `EllipticRegularity/Leibniz` | Higher-order Leibniz rule and `L²`/sup product and commutator bounds |
-| `EllipticRegularity/ScaledSobolev` | The scaled localized Sobolev bound `SB_of_LB` |
-| `EllipticRegularity/Majorants` | Majorant sequences `Aq`, `Sq` and their convolution, commutator, transfer and absorption bounds |
-| `EllipticRegularity/Controlled` | Controlled functions, closed under sums and products; polynomials in controlled atoms (`ctrl_eval`) |
-| `EllipticRegularity/QuasilinearAnalyticity` | `analyticOnNhd_of_quasilinear_elliptic` for diagonal polynomial quasilinear systems by the nonlinear nested-ball induction |
-| `EllipticRegularity/EinsteinErnstAnalyticity` | The reduced Einstein–Ernst system `EinsteinErnstHarmonic`, `muller_zum_hagen_einstein_ernst`, `factorialClass_of_smooth_einstein_ernst`, the Minkowski and Schwarzschild-potential witnesses |
-| `EllipticRegularity/StationaryConverse` | Analytic completion ⇒ factorial class (`factorialClass_of_analyticAt`), `factorialClass_iff_analytic_radial_solution`, smooth harmonic converse with witness |
-| `RiemannianAppendix` | Aggregator of the subtree below |
-| `RiemannianAppendix/GeodesicsAndComparison` | Traced Riccati inequality, concavity of `√J`, Laplacian comparison, Bishop–Gromov monotonicity (`volume_ratio_antitone`), the `PolarComparisonData` interface with Euclidean and curved Schwarzschild witnesses, packing, Jacobi-field Grönwall bound |
-| `RiemannianAppendix/ShortLoopAndTransport` | Transport deviation and holonomy bounds, `SO(3)` pigeonhole, rejoining length, short-loop survival algebra, and the injectivity-radius bound (`injectivity_radius_lower_bound`) |
-| `RiemannianAppendix/AnnularCoverageAndChart` | Curvature-decay algebra, cubic volume growth (`cubic_volume_growth`), dyadic bands, cone rigidity, the `DyadicAnnularAtlas` gluing with `|y|/r → 1` (`glued_norm_ratio`), single-sheetedness of coverings of simply connected spaces, radial barriers, and the link to `chart_step_one` |
-| `UndilatedAndADM` | Linear and dilation covariance of the coordinate Ricci tensor, the paper twist sign `F = -V⁻² ⋆_γ dω` and time reversal, undilation by homothety (exact moments `(Mₙ, Jₙ)` instead of `ρⁿ⁺¹(Mₙ, Jₙ)`), `prescribed_moments_4d_vacuum_exact`, `prescribed_moments_nut_obstruction_exact` (flux `8πJ₀`), scaled decay rates, and the ADM mass `M₀` of the rest-space metric `k = Ṽ⁻¹γ̃` (`constructed_end_adm_mass_eq_M0`) |
-| `EikonalCurvedFix` | Lemma 6 for curved inverse metrics `‖h - δ‖ ≤ ½` (`curved_eikonal_contraction`) with a non-constant isotropic witness |
-| `UnrestrictedUniqueness` | Uniqueness of analytic radial-gauge solutions with equal STF jets on a whole ball (`analytic_radial_solution_unique`), flatness criterion, and shifts unique up to an exact decaying `df` (`shift_unique_up_to_exact`) |
-| `CoordinateHansen` | The coordinate Geroch–Hansen recursion `ghTensor`/`ghMoment` and Lemma 9 (`ghMoment_eq_stf_taylor`: moments are STF Taylor tensors for radial-gauge metrics with `Ric(x)(x, x)` divisible by `|x|²`) |
-| `HarmonicRicciExact` | The DeTurck identity of jets, the literal harmonic-coordinate Ricci polynomial `QExact`, `muller_zum_hagen_exact` for the literal system `LiteralEinsteinErnst`, and Minkowski and non-flat Schwarzschild witnesses |
-| `Theorem1Classification` | Homothety invariance of the radial Einstein–Ernst system, exact moments on the undilated chart, Lemma 9 for every radial solution, and `theorem1_marked_classification` |
-| `Theorem1Full4D` | The metric STF projection and the literal iterative-STF recursion (1.5) (`ghTensorSTF`, with `ghTensorSTF_at_zero_eq_ghMoment`), the full four-dimensional Theorem 1 (`theorem1_4d_full_marked`), canonical origin centering in every rank, `O(3) × {±1}` covariance, and `metricC3_undilMetric4` |
-| `Completion/GeodesicStraightening` | Eq. (35): the `½`-contraction, the straightened geodesic (`geodesic_straightening`), unit speed, Gauss orthogonality and the radial gauge identity, with a curved witness |
-| `Completion/RemovableSingularity` | Lemma 14: radial Euler integration, the distributional Laplacian across the puncture, Lipschitz extension, uniqueness of factored pairs |
-| `Completion/HolderSpaces` | Hölder norms `cjNorm` on subsets of `ℝ³`, product inequalities, local calculus of iterated derivatives |
-| `Completion/PoissonSchauder` | Regularized fundamental solution, global and interior Schauder estimates (`interior_schauder`), harmonicity of the Poisson kernel |
-| `Completion/NestedBallContraction` | Morrey–Nirenberg spaces `X_j(D)` (completeness, algebra, derivative and radial-average bounds), the nested-ball step, `nested_ball_fixed_point`, `nested_ball_contraction_analytic`, and the cubic witness |
-| `AxiomAudit`, `AxiomAudit1`, `AxiomAudit2`, `AxiomAudit3` | The axiom audit described above |
-
-## Scope and remaining analytic hypotheses
-
-* **Moments.** The flagship statements use the covariant recursion `ghMoment` (unprojected, one STF projection at the origin, where `g(0) = I`); its equality with the iterative-STF recursion (1.5) at the origin is `ghTensorSTF_at_zero_eq_ghMoment`, proved for radial-gauge metrics of Lemma 9. The realized moments are exact (`(Mₙ, Jₙ)`, on the undilated chart). The ADM mass is proved for the rest-space metric `k = Ṽ⁻¹γ̃`, not for the induced metric of a `t = const` slice.
-* **Theorem 1.** Existence, the four-dimensional vacuum end, uniqueness among analytic radial-gauge solutions by the moments (without smallness), flatness, algebraic unique centering in every rank, `O(3) × {±1}` covariance, chart rigidity (under transition derivative decay) and Killing-algebra rigidity (given Beig–Chruściel asymptotics) are proved. The geometric passage from an arbitrary analytic conformal completion to radial gauge (geometric Lemmas 6, 7 and 12) and the necessity of `J₀ = 0` for arbitrary completed ends (as opposed to constructed ends or two-forms with a Dirac monopole term) are not formalized.
-* **Müller zum Hagen.** The literal Ricci tensor and the hyperboloid constraint are used; harmonic coordinates are a hypothesis (their existence is not formalized), solutions are assumed `C^∞` (the `C² → C^∞` elliptic bootstrap is not formalized), and the factorial bound applies to interior rescaled Taylor jets rather than Geroch–Hansen moments at `i`.
-* **Quasilinear analyticity.** Diagonal systems (one principal part for all components) on open subsets of `ℝ³`, polynomial dependence of `a` on `(x, u)` and of `F` on `(x, u, ∂u)`, pointwise `ε`-closeness `ε < 1` of `a` to the identity along the solution, and `C^∞` solutions.
-* **Chart rigidity.** The decay `‖D²F‖ = O(|y|⁻³)` of the transition map and, for exact rigidity along a ray, the linearized radial inequality are hypotheses.
-* **Theorem 2.** The Section 7–8 machinery is proved but not assembled into the completion theorem. `GeodesicStraightening` proves Gauss orthogonality for a given variation field, so a smooth family of angular variations of the straightened geodesics is a hypothesis. In Lemma 14 factored-pair uniqueness, continuity of `y ↦ Φ(y, gᵢ y, Wᵢ y)` on the punctured ball is an explicit hypothesis. `NestedBallContraction` takes an abstract parameterized Poisson solution operator with the `n = 0` `C^{2,μ}` estimate (`DirichletSchauderB1`, which does not encode a boundary trace condition `P(f, b)|_{∂B₁} = b` and is not instantiated in Lean) as a hypothesis, yielding an interior fixed point solving `ΔU = F(U)` on `B₁`; `nested_ball_contraction_analytic` additionally takes the `C^{2,μ}` uniqueness ball as a hypothesis.
-* **Theorem 3.** `PhysicalCompleteness` proves the one-dimensional cores of part (a). For part (b) and Appendix A (`RiemannianAppendix`), manifold-level inputs enter through the interfaces `PolarComparisonData` (polar volume description, matrix Riccati equation, `Ric ≥ 0`) and `DyadicAnnularAtlas` (the charts of Proposition 17(b)), each inhabited by Euclidean and Schwarzschild witnesses; Hopf–Rinow appears as a `ProperSpace` hypothesis, and `cubic_volume_growth` assumes a positive asymptotic volume ratio `v_∞ > 0` (Steps 2–4 of Theorem 16, singular homology of `S³` and the full cut-locus geometry are not formalized, nor are the construction of the charts in Proposition 17(b), invariance-of-domain coverage, simple connectivity of `{|y| ≥ D}`, or the outward-branch substitution of Step 4).
-* **Proposition 18** (the STF null-data bijection) is proved in the library (`prop_null_stf_complete`) and not restated in `Challenge.lean`, because its natural vocabulary is the Banach algebra `STFAlg`.
-
-## Palomar Registry submission
-
-This repository is packaged for the [Palomar Registry](https://palomar-registry.org/). Submissions go through the Palomar submission form at <https://submit.palomar-registry.org/>.
+Sandboxed Comparator needs Linux namespaces. For local six-kernel checks,
+the supplied preflight harness adds Nanoda and Con-Ron to its temporary
+configuration and runs without OS sandboxing. Only use that mode on trusted
+inputs.

@@ -71,7 +71,7 @@ public import StationaryEnds.Completion.PoissonSchauder
 public import StationaryEnds.Completion.NestedBallContraction
 
 /-!
-# Complete axiom audit (StationaryEnds, shard 2/3)
+# Complete axiom audit (StationaryEnds, shard 2)
 
 Every exported `theorem` and `lemma` in this library is checked with `#guard_msgs in #print axioms`
 to ensure it depends only on a subset of Lean's three standard axioms
@@ -6129,10 +6129,12 @@ info: 'StationaryEnds.RiemannianAppendix.cutoff_cross_term_le' depends on axioms
 #guard_msgs in
 #print axioms _root_.StationaryEnds.RiemannianAppendix.cutoff_cross_term_le
 /--
-info: 'StationaryEnds.RiemannianAppendix.cubic_volume_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'StationaryEnds.RiemannianAppendix.cubic_bounds_of_positive_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 -/
 #guard_msgs in
-#print axioms _root_.StationaryEnds.RiemannianAppendix.cubic_volume_growth
+#print axioms _root_.StationaryEnds.RiemannianAppendix.cubic_bounds_of_positive_ratio
 /--
 info: 'StationaryEnds.RiemannianAppendix.euclidean_cubic_volume_growth' depends on axioms: [propext,
  Classical.choice,

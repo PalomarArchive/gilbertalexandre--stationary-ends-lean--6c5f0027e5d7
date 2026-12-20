@@ -6,26 +6,25 @@ public import StationaryEnds.AsymptoticChart
 /-!
 # Annular coverage, cubic volume growth and the global asymptotic chart
 
-This file assembles the conclusions of Theorem A.1 and Proposition A.2 of `Stationary-Ends.tex`
-and the gluing step of Section 9.2 ("Gluing into a single asymptotic chart").
+This file proves estimates used in Theorem 16, Proposition 17 and the gluing step of Section 9.2 of `Stationary-Ends.tex`.
 
 * **Curvature derivative decay (Section 9.2)** (`trace_sq_le_three_frobenius`,
   `bochner_energy_lower`, `laplacian_sq_le_six`, `bochner_max_bound`, `energy_decay_bound`,
   `kato_energy`, `cutoff_cross_term_le`): the algebra of the cutoff maximum-principle argument
   giving `e ≤ 216 / d²` and the higher Bochner bounds.
-* **Cubic volume growth** (`cubic_volume_growth`): for polar comparison data whose volume ratio
+* **Cubic volume growth** (`cubic_bounds_of_positive_ratio`): for polar comparison data whose volume ratio
   tends to `v_∞ > 0`, `c R³ ≤ Vol B(o, R) ≤ C R³` and `A(t) ≤ C' t²` for large `R, t`; applied to
   the Euclidean and Schwarzschild ends (`euclidean_cubic_volume_growth`,
   `schwarzschild_cubic_volume_growth`).
 * **Dyadic bands** (`exists_dyadic_band`, `outer_sphere_in_next`, `inner_sphere_in_prev`,
-  `band_index_range`, `heavy_ball_exists`): the scale arithmetic of Proposition A.2(b).
+  `band_index_range`, `heavy_ball_exists`): the scale arithmetic of Proposition 17(b).
 * **Cone rigidity** (`hessian_cone_rigidity`, `cone_defect_integral_eq_zero`,
   `genus_zero_of_positive_curvature`): the algebra forcing the limit band to be a flat metric
   cone over the unit round sphere.
 * **Gluing (Section 9.2)**: `translation_small_of_antipodal` (the translation part of a nearly
   isometric transition vanishes), the cutoff `gluingCutoff` (smooth, `0` below `7/4`, `1` above
-  `9/4`), and the interface `DyadicAnnularAtlas` recording the output of Proposition A.2(b):
-  charts `z_j` with `|z_j| = r / S_j + O(ε_j)` covering `{1 ≤ r / S_j ≤ 2.5}`, consecutive
+  `9/4`), and the interface `DyadicAnnularAtlas` recording the output of Proposition 17(b):
+  open embeddings `z_j` with `|z_j| = r / S_j + O(ε_j)` covering `{1 ≤ r / S_j ≤ 2.5}`, consecutive
   scaled charts agreeing to `O(δ_j S_j)` on `{1.5 ≤ r / S_j ≤ 2.5}`. From it we build the band
   formulas `y = (1 - η(|z_j|)) S_j z_j + η(|z_j|) S_{j+1} z_{j+1}`, prove they agree on open
   neighbourhoods of every seam (`bandFormula_seam`), are smooth wherever the charts are
@@ -127,10 +126,10 @@ section CubicGrowth
 
 variable {Θ : Type*} [MeasurableSpace Θ]
 
-/-- **Cubic volume growth (Theorem A.1, conclusion).** If the volume ratio `Vol B(o, R) / R³` of
+/-- **Cubic volume growth (Theorem 16, conclusion).** If the volume ratio `Vol B(o, R) / R³` of
 polar comparison data tends to `v > 0`, then for large `R`,
 `c R³ ≤ Vol B(o, R) ≤ C R³` with `c, C > 0`, and the sphere areas grow at most quadratically. -/
-theorem cubic_volume_growth (P : PolarComparisonData Θ) {v : ℝ} (hv : 0 < v)
+theorem cubic_bounds_of_positive_ratio (P : PolarComparisonData Θ) {v : ℝ} (hv : 0 < v)
     (hlim : Tendsto (fun R => P.vol R / R ^ 3) atTop (𝓝 v)) :
     ∃ c C R₁ : ℝ, 0 < c ∧ 0 < C ∧
       (∀ R, R₁ ≤ R → c * R ^ 3 ≤ P.vol R ∧ P.vol R ≤ C * R ^ 3) ∧
@@ -180,7 +179,7 @@ theorem euclidean_cubic_volume_growth :
     ∃ c C R₁ : ℝ, 0 < c ∧ 0 < C ∧
       (∀ R, R₁ ≤ R → c * R ^ 3 ≤ euclideanPolar.vol R ∧ euclideanPolar.vol R ≤ C * R ^ 3) ∧
       ∃ C' : ℝ, ∀ t, R₁ ≤ t → euclideanPolar.area t ≤ C' * t ^ 2 :=
-  cubic_volume_growth euclideanPolar (by positivity) euclideanPolar_volume_ratio
+  cubic_bounds_of_positive_ratio euclideanPolar (by positivity) euclideanPolar_volume_ratio
 
 /-- **Witness**: the (curved) Schwarzschild end has positive cubic volume growth. -/
 theorem schwarzschild_cubic_volume_growth (m : ℝ) :
@@ -188,11 +187,11 @@ theorem schwarzschild_cubic_volume_growth (m : ℝ) :
       (∀ R, R₁ ≤ R → c * R ^ 3 ≤ (schwarzschildPolar m).vol R ∧
         (schwarzschildPolar m).vol R ≤ C * R ^ 3) ∧
       ∃ C' : ℝ, ∀ t, R₁ ≤ t → (schwarzschildPolar m).area t ≤ C' * t ^ 2 :=
-  cubic_volume_growth (schwarzschildPolar m) (by positivity) (schwarzschildPolar_volume_ratio m)
+  cubic_bounds_of_positive_ratio (schwarzschildPolar m) (by positivity) (schwarzschildPolar_volume_ratio m)
 
 end CubicGrowth
 
-/-! ### Dyadic bands (Proposition A.2(b)) -/
+/-! ### Dyadic bands (Proposition 17(b)) -/
 
 section DyadicBands
 
@@ -259,7 +258,7 @@ theorem band_index_range {S₀ r ε : ℝ} (hS₀ : 0 < S₀) {j k : ℕ} (hε :
     nlinarith
 
 /-- **A heavy ball.** If a region of measure `≥ V` is covered by `N` sets, one of them has
-measure `≥ V / N` (the step `Vol B(p, S/20) ≥ c₀ v_∞ S³` of Proposition A.2(b)). -/
+measure `≥ V / N` (the step `Vol B(p, S/20) ≥ c₀ v_∞ S³` of Proposition 17(b)). -/
 theorem heavy_ball_exists {X ι : Type*} [MeasurableSpace X] {μ : Measure X} {s : Finset ι}
     (hs : s.Nonempty) {B : ι → Set X} {T : Set X} (hcov : T ⊆ ⋃ i ∈ s, B i) :
     ∃ i ∈ s, μ T ≤ s.card * μ (B i) := by
@@ -272,7 +271,7 @@ theorem heavy_ball_exists {X ι : Type*} [MeasurableSpace X] {μ : Measure X} {s
 
 end DyadicBands
 
-/-! ### Cone rigidity of the limit band (Proposition A.2(a)) -/
+/-! ### Cone rigidity of the limit band (Proposition 17(a)) -/
 
 section ConeRigidity
 
@@ -386,14 +385,14 @@ theorem gluingCutoff_le_one (t : ℝ) : gluingCutoff t ≤ 1 := Real.smoothTrans
 theorem contDiff_gluingCutoff {n : ℕ∞} : ContDiff ℝ n gluingCutoff :=
   Real.smoothTransition.contDiff.comp (by fun_prop)
 
-/-- **The output of Proposition A.2(b)**, as the input of the gluing of Section 9.2. On the
+/-- **The output of Proposition 17(b)**, as the input of the gluing of Section 9.2. On the
 manifold `X` with radial function `r` (the distance from the basepoint), at scales
 `S_j = 2^j S₀`, the charts `z_j : X → ℝ³` (coordinate maps `F_j⁻¹`, extended arbitrarily off
 their domains `W_j`) satisfy `|z_j| = r / S_j + O(ε_j)` on `W_j`, the domains cover the bands
 `{1 ≤ r / S_j ≤ 2.5}`, the overlap band `{1.5 ≤ r / S_j ≤ 2.5}` lies in `W_j ∩ W_{j+1}`, and,
 after orienting and recursively aligning the orthogonal parts of the transitions, the scaled
 charts `S_j z_j` and `S_{j+1} z_{j+1}` differ by `O(δ_j S_j)` there, with `ε_j, δ_j → 0`. -/
-structure DyadicAnnularAtlas (X : Type*) where
+structure DyadicAnnularAtlas (X : Type*) [TopologicalSpace X] where
   /-- the radial distance from the basepoint -/
   r : X → ℝ
   /-- the base scale -/
@@ -406,6 +405,10 @@ structure DyadicAnnularAtlas (X : Type*) where
   ε : ℕ → ℝ
   /-- accuracy of the aligned transitions -/
   δ : ℕ → ℝ
+  /-- Each coordinate map is a homeomorphism onto an open subset of `ℝ³`. -/
+  embedded : ∀ j, IsOpenEmbedding ((W j).domRestrict (z j))
+  open_domain : ∀ j, IsOpen (W j)
+  continuous_r : Continuous r
   S₀_pos : 0 < S₀
   ε_nonneg : ∀ j, 0 ≤ ε j
   δ_nonneg : ∀ j, 0 ≤ δ j
@@ -414,12 +417,22 @@ structure DyadicAnnularAtlas (X : Type*) where
   radial : ∀ j, ∀ x ∈ W j, |‖z j x‖ - r x / (2 ^ j * S₀)| ≤ ε j
   cover : ∀ j x, 1 ≤ r x / (2 ^ j * S₀) → r x / (2 ^ j * S₀) ≤ 5 / 2 → x ∈ W j
   overlap : ∀ j x, 3 / 2 ≤ r x / (2 ^ j * S₀) → r x / (2 ^ j * S₀) ≤ 5 / 2 → x ∈ W (j + 1)
-  transition : ∀ j, ∀ x ∈ W j ∩ W (j + 1),
+  transition : ∀ j x, 3 / 2 ≤ r x / (2 ^ j * S₀) → r x / (2 ^ j * S₀) ≤ 5 / 2 →
     ‖(2 ^ j * S₀) • z j x - (2 ^ (j + 1) * S₀) • z (j + 1) x‖ ≤ δ j * (2 ^ j * S₀)
 
 namespace DyadicAnnularAtlas
 
-variable {X : Type*} (A : DyadicAnnularAtlas X)
+variable {X : Type*} [TopologicalSpace X] (A : DyadicAnnularAtlas X)
+
+/-- In particular no chart can identify antipodal points on its domain. -/
+theorem injOn (j : ℕ) : InjOn (A.z j) (A.W j) :=
+  fun x hx y hy hxy =>
+    congrArg Subtype.val ((A.embedded j).injective (a₁ := ⟨x, hx⟩) (a₂ := ⟨y, hy⟩) hxy)
+
+theorem continuousAt (j : ℕ) {x : X} (hx : x ∈ A.W j) : ContinuousAt (A.z j) x :=
+  (continuousOn_iff_continuous_domRestrict.mpr (A.embedded j).continuous).continuousAt
+    ((A.open_domain j).mem_nhds hx)
+
 
 /-- The scale `S_j = 2^j S₀`. -/
 def S (j : ℕ) : ℝ := 2 ^ j * A.S₀
@@ -501,8 +514,7 @@ theorem bandFormula_norm_sub_le {j : ℕ} {x : X} (hε : A.ε j ≤ 1 / 8)
       have hr : 3 / 2 ≤ A.r x / (2 ^ j * A.S₀) := by
         have := (abs_le.mp hrad).2
         linarith
-      have hW' := A.overlap j x hr h2'
-      have htr := A.transition j x ⟨hW, hW'⟩
+      have htr := A.transition j x hr h2'
       have e : A.bandFormula j x - A.S j • A.z j x =
           gluingCutoff ‖A.z j x‖ • (A.S (j + 1) • A.z (j + 1) x - A.S j • A.z j x) := by
         simp only [bandFormula, smul_sub, sub_smul, one_smul]
@@ -638,6 +650,10 @@ noncomputable def euclideanAtlas : DyadicAnnularAtlas (EuclideanSpace ℝ (Fin 3
   W _ := univ
   ε _ := 0
   δ _ := 0
+  embedded j := (Homeomorph.smulOfNeZero (α := EuclideanSpace ℝ (Fin 3))
+    (2 ^ j * 1 : ℝ)⁻¹ (by positivity)).isOpenEmbedding.comp isOpen_univ.isOpenEmbedding_subtypeVal
+  open_domain _ := isOpen_univ
+  continuous_r := by fun_prop
   S₀_pos := one_pos
   ε_nonneg _ := le_rfl
   δ_nonneg _ := le_rfl
@@ -646,7 +662,7 @@ noncomputable def euclideanAtlas : DyadicAnnularAtlas (EuclideanSpace ℝ (Fin 3
   radial j x _ := by rw [norm_pow_inv_smul, sub_self, abs_zero]
   cover _ _ _ _ := mem_univ _
   overlap _ _ _ _ := mem_univ _
-  transition j x _ := by rw [pow_smul_inv_smul, pow_smul_inv_smul, sub_self, norm_zero, zero_mul]
+  transition j x _ _ := by rw [pow_smul_inv_smul, pow_smul_inv_smul, sub_self, norm_zero, zero_mul]
 
 /-- **Witness: the Schwarzschild exterior.** In areal coordinates `x` (`|x| = R`) of the
 Schwarzschild orbit metric `dR² + (R² - m²) dn²`, the radial `γ`-distance from `{R = |m|}` is
@@ -659,6 +675,10 @@ noncomputable def schwarzschildAtlas (m : ℝ) : DyadicAnnularAtlas (EuclideanSp
   W _ := univ
   ε j := |m| / (2 ^ j * 1)
   δ _ := 0
+  embedded j := (Homeomorph.smulOfNeZero (α := EuclideanSpace ℝ (Fin 3))
+    (2 ^ j * 1 : ℝ)⁻¹ (by positivity)).isOpenEmbedding.comp isOpen_univ.isOpenEmbedding_subtypeVal
+  open_domain _ := isOpen_univ
+  continuous_r := by fun_prop
   S₀_pos := one_pos
   ε_nonneg _ := by positivity
   δ_nonneg _ := le_rfl
@@ -672,7 +692,7 @@ noncomputable def schwarzschildAtlas (m : ℝ) : DyadicAnnularAtlas (EuclideanSp
     rw [h, abs_of_nonneg (by positivity)]
   cover _ _ _ _ := mem_univ _
   overlap _ _ _ _ := mem_univ _
-  transition j x _ := by rw [pow_smul_inv_smul, pow_smul_inv_smul, sub_self, norm_zero, zero_mul]
+  transition j x _ _ := by rw [pow_smul_inv_smul, pow_smul_inv_smul, sub_self, norm_zero, zero_mul]
 
 /-- The Euclidean witness glues to the identity chart, with `|y| = r` exactly. -/
 theorem euclideanAtlas_glued (x : EuclideanSpace ℝ (Fin 3)) : euclideanAtlas.glued x = x := by
